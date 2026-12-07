@@ -26,13 +26,15 @@ agy-mc select --strategy C --role planner
 
 Where A and B propose Hydrogen, they try the listed effort order within Hydrogen first, then within Flash. B planners and reviewers try Neon High, Carbon High, Argon High, other non-Hydrogen and non-Flash Gemini High models, Claude Opus, and Claude Sonnet before trying Hydrogen and Flash. Where A or B falls back past Hydrogen and Flash to a Gemini High model, it uses the same Neon, Carbon, Argon order. Offer Carbon High in place of Neon for a planning or review role that needs the deepest long-horizon reasoning. Orchestrator slugs (`gemini-pro-orchestrator*`) pair a planner and an executor inside one AGY conversation with a fixed reasoning budget; they are never proposed automatically and are used only when the user pins one.
 
-When the B planning or review proposal is a deep-reasoning Gemini and Claude Opus is also available, offer the Gemini proposal and Opus as a choice for each role. Use `agy-mc select --strategy B --role reviewer --avoid-family gemini` to look up the review alternative.
+Claude and GPT share a quota group that is much smaller than the Gemini group. Propose the Gemini proposal for every role; do not offer Claude Opus as a per-role alternative. Note once in the roster that Claude is available if the user wants it for a specific role, and look it up with `agy-mc select --strategy B --role reviewer --avoid-family gemini` only when the user asks.
 
 A and B may propose Hydrogen or Flash Medium and Low. These variants require explicit confirmation and `--non-high-gemini-confirmed` on the manifest. Pin a catalog-listed Gemini XHigh model explicitly under A or B using normal roster approval. C uses High for every role.
 
 The selector reads the live catalog and orders versions numerically within each series and effort, so a slug such as `gemini-4.10-hydrogen-high` takes precedence over `gemini-4.9-hydrogen-high` regardless of catalog order. A new series name or slug format needs a routing review before joining the Hydrogen/Flash route. Use the exact discovered slug when pinning another available model. Existing approvals and follow-ups keep their pinned model while that slug remains available.
 
-For independent review, pass `--avoid-family` matching the implementer's family (`gemini`, `claude`, or `gpt`) when another suitable family is available. If no alternative exists, use a separate conversation with an adversarial review prompt and disclose that the review was same-family.
+For independent review, keep the reviewer on Gemini by default: use a separate conversation with an adversarial review prompt, and under B a different series from the implementer (Neon or Carbon reviewing Hydrogen work). Disclose that the review was same-family. Pass `--avoid-family` matching the implementer's family (`gemini`, `claude`, or `gpt`) only when the user asks for a cross-family review or for the final acceptance review of a high-stakes change.
+
+Before proposing a Claude or GPT model for any role, run `agy-mc usage`. If the Claude and GPT group's 5h window is at 0% or `unknown`, do not propose it; keep the role on Gemini and say why. If its weekly window is below 30%, propose it only with that number shown and the user's explicit confirmation.
 
 `--avoid-family` does not apply to C because C requires Gemini for every AGY call. Gain independence there through separate conversations, adversarial prompts, and host verification. C is the quality-first B shape with the provider route fixed to Gemini Hydrogen High with Flash High fallback.
 
