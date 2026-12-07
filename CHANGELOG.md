@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.2 - 2026-12-07
+
+- Independent review stays on Gemini by default (separate conversation, different series under B); `--avoid-family` only on request or for high-stakes final acceptance. On 0.9.1 every review went to Claude, and one day of use emptied the Claude and GPT 5h quota window.
+- The host checks `agy-mc usage` before proposing Claude or GPT: not at 0% or `unknown` in the 5h window, and only with explicit confirmation below 30% weekly.
+- B no longer offers Claude Opus as a per-role alternative. Model selection code is unchanged.
+- Verified on 2026-12-07: `scripts/real_agy_check.py` from the release commit against AGY 1.5.25 with `gemini-4-hydrogen-high`: one full run, 19/19.
+
 ## 0.9.1 - 2026-11-24
 
 - B planning and review prefer Gemini 4 Neon High, then Carbon High, then Argon High; Argon, Gemini 3.8 Flash and GPT-OSS 120B leave AGY on 2026-11-30.
