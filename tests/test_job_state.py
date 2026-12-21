@@ -188,6 +188,100 @@ class ResultJudgementTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         return jobs.parse_stream_result(run.stdout)["response"]
 
+    def test_clean_run_saves_diagnostics_and_returns_one_answer(self):
+        started = self.run_plan("--background", FAKE_AGY_RESPONSE="unique-response",
+                                FAKE_AGY_STDERR="info-log" * 800, FAKE_AGY_LOG="provider-log")
+        self.assertEqual(started.returncode, 0, started.stderr)
+        job_id = json.loads(started.stdout)["job_id"]
+        waited = self.call("wait", job_id, "--timeout", "20s")
+        self.assertEqual(waited.returncode, 0, waited.stderr)
+        self.assertEqual(waited.stdout.count("unique-response"), 1)
+        self.assertNotIn("info-log", waited.stdout)
+        result = json.loads(waited.stdout)
+        self.assertEqual(result["payload"]["response"], "unique-response")
+        self.assertEqual(result["acceptance"], "not_evaluated")
+        self.assertEqual(result, json.loads(self.call("result", job_id).stdout))
+        directory = Path(result["evidence_path"])
+        for name, value in (("stderr.log", "info-log" * 800), ("agy.log", "provider-log"),
+                            ("stream.jsonl", "unique-response")):
+            path = directory / name
+            self.assertIn(value, path.read_text())
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+
+    def test_warning_keeps_diagnostics(self):
+        run = self.run_plan(FAKE_AGY_STDERR="check this detail", FAKE_AGY_WARNING="1")
+        self.assertIn("check this detail", run.stderr)
+        self.assertIn("done_with_warnings", run.stderr)
+
+    def add_job(self, name, status, **fields):
+        folder = self.root / "state" / "jobs" / name
+        folder.mkdir(parents=True)
+        meta = {"job_id": name, "status": status, "pid": os.getpid()}
+        (folder / "job.json").write_text(json.dumps(meta))
+        path = folder / "result.json"
+        path.write_text(json.dumps(dict(meta, **fields)))
+        return path
+
+    def test_legacy_read_is_small_and_preserves_original(self):
+        answer = {"response": "unique-answer", "usage": {"total": 42}, "status": "SUCCESS"}
+        for n, payload in enumerate(({"result": answer}, {"result": answer, **answer}, None)):
+            job = f"old-{n}"
+            path = self.add_job(job, "done", stdout=json.dumps({"event": "result", "result": answer}),
+                                stderr="old log", payload=payload)
+            original = path.read_bytes()
+            for command in ("wait", "result"):
+                response = self.call(command, job)
+                self.assertEqual(response.returncode, 0, response.stderr)
+                result = json.loads(response.stdout)
+                self.assertEqual(response.stdout.count("unique-answer"), 1)
+                self.assertNotIn("stdout", result)
+                self.assertNotIn("old log", response.stdout)
+                self.assertEqual(result["result_path"], str(path))
+                self.assertEqual(result["payload"]["usage"], answer["usage"])
+            self.assertEqual(json.loads(self.call("result", job, "--full").stdout), json.loads(original))
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_preview_stderr_retains_workspace_delta_and_full_record(self):
+        delta = json.dumps({"amc_evidence": "/example", "workspace_delta": {"changed_paths": ["a.py"]}})
+        path = self.add_job("preview-job", "done", stdout_path="stream.jsonl",
+                            stderr="provider noise\n" + delta + "\n")
+        result = json.loads(self.call("result", "preview-job").stdout)
+        self.assertEqual(result["stderr"], delta + "\n")
+        self.assertEqual(result["result_path"], str(path))
+        self.assertIn("provider noise", self.call("result", "preview-job", "--full").stdout)
+
+    def test_multi_wait_shares_deadline_and_preserves_finished_jobs(self):
+        self.add_job("job-ready", "done_with_warnings", stderr="partial")
+        self.add_job("job-slow", "running")
+        self.add_job("job-late", "running")
+        result = self.call("wait", "job-slow", "job-ready", "job-late", "job-ready", "--timeout", "50ms")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        data = json.loads(result.stdout)
+        self.assertEqual(data["pending"], ["job-slow", "job-late"])
+        self.assertEqual([r["job_id"] for r in data["results"]], ["job-ready"])
+        self.assertEqual(data["results"][0]["stderr"], "partial")
+
+    def test_multi_wait_includes_errors_cancellation_and_missing_jobs(self):
+        self.add_job("job-good", "done")
+        self.add_job("job-canceled", "canceled")
+        self.add_job("job-error", "error", stderr="failed")
+        for names, code in ((["job-good", "job-canceled"], 4),
+                            (["job-canceled", "job-error", "job-good"], 3),
+                            (["job-good", "job-missing"], 3)):
+            waited = self.call("wait", *names)
+            self.assertEqual(waited.returncode, code, waited.stderr)
+            data = json.loads(waited.stdout)
+            self.assertEqual(data["pending"], [])
+            self.assertEqual([r["job_id"] for r in data["results"]], names)
+
+    def test_multi_wait_includes_each_answer_only_once(self):
+        ids = [json.loads(self.run_plan("--background", FAKE_AGY_RESPONSE=f"sample-{n}").stdout)["job_id"]
+               for n in range(2)]
+        waited = self.call("wait", *ids, "--timeout", "10s")
+        self.assertEqual(waited.returncode, 0, waited.stderr)
+        self.assertEqual([r["payload"]["response"] for r in json.loads(waited.stdout)["results"]],
+                         ["sample-0", "sample-1"])
+
     def test_background_worker_records_nonzero_exit_as_error(self):
         started = self.run_plan("--background", FAKE_AGY_WARNING="1", FAKE_AGY_EXIT="7")
         self.assertEqual(started.returncode, 0, started.stderr)

@@ -19,6 +19,12 @@
 | `prune --older-than DURATION [--yes]` | 删除早于指定时长且已结束的任务 |
 | `skill` | 安装、更新、检查或可恢复卸载 Skill（`--host auto\|codex\|claude\|all`） |
 
+## 收集任务
+
+`agy-mc wait JOB_A JOB_B --timeout 15m` 为所有任务共用一个超时。单任务返回原有对象，多个不同 ID 返回按请求顺序排列的 `results` 和未完成 ID 列表 `pending`。有未完成任务时返回 2，先查看已经返回的结果，下次只等待剩余 ID。全部结束后，失败（3）优先于取消（4），成功或带警告完成返回 0。重复 ID 只收集一次。
+
+回答位于 `payload.response`。正常完成时，AGY 的常规日志留在证据目录中的 `stderr.log` 和 `agy.log`（如有）。旧任务的 `result_path` 指向原始记录，`agy-mc result JOB --full` 可以读取包含旧版 stdout 的存档。日志和事件流可能包含敏感内容。
+
 ## 任务状态与退出码
 
 | 状态 | 退出码 | 含义 |

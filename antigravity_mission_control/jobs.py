@@ -208,6 +208,14 @@ def prompt_event(prompt_text: str) -> str:
     return json.dumps({"event": "user", "message": {"content": prompt_text}}, ensure_ascii=False) + "\n"
 
 
+def flatten_result(event: dict) -> dict:
+    # AGY 1.2 nests the fields. Older stored payloads may contain both copies.
+    nested = event.get("result")
+    if isinstance(nested, dict):
+        return {**{k: v for k, v in event.items() if k != "result"}, **nested}
+    return event
+
+
 def parse_stream_result(stdout: str) -> dict | None:
     final = None
     for line in stdout.splitlines():
@@ -218,9 +226,7 @@ def parse_stream_result(stdout: str) -> dict | None:
         if not isinstance(event, dict):
             continue
         if event.get("event") == "result" or event.get("type") == "result" or "status" in event:
-            # AGY 1.2 nests the outcome: {"event": "result", "result": {"status": ..., "conversation_id": ...}}.
-            nested = event.get("result")
-            final = {**event, **nested} if isinstance(nested, dict) else event
+            final = flatten_result(event)
     return final
 
 
@@ -378,7 +384,13 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
     return code
 
 
-def invoke_agy(args: argparse.Namespace, prepared: dict, prompt_text: str,
+def append_evidence(path: Path, text: str) -> None:
+    if text:
+        with open(path, "a", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as stream:
+            stream.write(text if text.endswith("\n") else text + "\n")
+
+
+def invoke_agy(args: argparse.Namespace, prepared: dict, evidence: Path, prompt_text: str,
                conversation: str | None = None, timeout_seconds: int | None = None):
     """One AGY turn: (process, diagnostics), or (None, diagnostics) when the wrapper had to kill it."""
     timeout_seconds = timeout_seconds or args.timeout_seconds
@@ -390,16 +402,25 @@ def invoke_agy(args: argparse.Namespace, prepared: dict, prompt_text: str,
                                input_text=prompt_event(prompt_text))
         except subprocess.TimeoutExpired as exc:
             print(json.dumps({"status": "ERROR", "error": f"agy exceeded wrapper timeout: {exc}"}), file=sys.stderr)
+            for name, value in (("stream.jsonl", exc.stdout), ("stderr.log", exc.stderr)):
+                append_evidence(evidence / name, value.decode(errors="replace") if isinstance(value, bytes) else value)
             return None, diagnostic_excerpt("", diagnostic_log)
+        finally:
+            # Keep the private evidence location out of AGY's command line.
+            if diagnostic_log.is_file():
+                with diagnostic_log.open("rb") as source, open(
+                    evidence / "agy.log", "ab", opener=lambda name, flags: os.open(name, flags, 0o600)
+                ) as target:
+                    shutil.copyfileobj(source, target)
         return proc, diagnostic_excerpt(proc.stderr, diagnostic_log)
 
 
 def execute_foreground(args: argparse.Namespace, prepared: dict, stream_path: Path) -> int:
     def turn(*turn_args):
-        proc, diagnostics = invoke_agy(args, prepared, *turn_args)
-        if proc is not None and proc.stdout:
-            with open(stream_path, "a", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
-                stream.write(proc.stdout if proc.stdout.endswith("\n") else proc.stdout + "\n")
+        proc, diagnostics = invoke_agy(args, prepared, stream_path.parent, *turn_args)
+        if proc is not None:
+            append_evidence(stream_path, proc.stdout)
+            append_evidence(stream_path.with_name("stderr.log"), proc.stderr)
         return proc, diagnostics
 
     proc, diagnostics = turn(prepared["prompt_text"])
@@ -427,19 +448,21 @@ def execute_foreground(args: argparse.Namespace, prepared: dict, stream_path: Pa
             return 124
         recovered_from = kind
 
-    if proc.stderr:
-        print(proc.stderr, file=sys.stderr, end="" if proc.stderr.endswith("\n") else "\n")
-    emit_diagnostics(diagnostics)
+    # Keep successful chatter on disk. Always relay failures, warnings and recovery evidence.
+    payload = parse_stream_result(proc.stdout)
+    if (proc.returncode or recovered_from or not payload or not payload.get("response")
+            or str(payload.get("status", "")).upper() != "SUCCESS" or payload.get("error")
+            or PERMISSION_NOTICE_RE.search(proc.stderr) or TIMEOUT_NOTICE_RE.search(proc.stderr)
+            or (prepared["schema_path"] and not parses_as_json(payload["response"]))):
+        if proc.stderr:
+            print(proc.stderr, file=sys.stderr, end="" if proc.stderr.endswith("\n") else "\n")
+        emit_diagnostics(diagnostics)
     if not proc.stdout.strip():
         print(json.dumps({"status": "ERROR", "error": "agy returned empty stdout"}), file=sys.stderr)
         return proc.returncode or 1
     print(compact_stream(proc.stdout), end="")
-    try:
-        payload = parse_stream_result(proc.stdout)
-        if payload is None:
-            raise ValueError("no result event")
-    except ValueError as exc:
-        print(json.dumps({"status": "ERROR", "error": f"agy returned invalid stream-json stdout: {exc}"}), file=sys.stderr)
+    if payload is None:
+        print(json.dumps({"status": "ERROR", "error": "agy returned invalid stream-json stdout: no result event"}), file=sys.stderr)
         return proc.returncode or 1
     if PERMISSION_NOTICE_RE.search(proc.stderr or ""):
         print(
@@ -741,8 +764,31 @@ def cmd_prune(args: argparse.Namespace) -> int:
     return 0
 
 
+def host_result(job_id: str) -> dict:
+    """Project legacy results at read time. Never rewrite a completed job's evidence."""
+    result = job_result(job_id)
+    if "stdout" in result:
+        raw = result.pop("stdout")
+        if not result.get("payload") and isinstance(raw, str):
+            result["payload"] = parse_stream_result(raw)
+        result["result_path"] = str(job_result_path(job_id))
+    # Previews could already have stdout_path but still include all provider stderr.
+    # Preserve the wrapper's workspace delta. Its original record stays available via --full.
+    if result.get("status") == "done" and isinstance(result.get("stderr"), str):
+        stderr = result["stderr"]
+        summary = "".join(line for line in stderr.splitlines(keepends=True)
+                          if line.startswith('{"amc_evidence":'))
+        if summary != stderr:
+            result["result_path"] = str(job_result_path(job_id))
+            result["stderr"] = summary
+    if isinstance(result.get("payload"), dict):
+        result["payload"] = flatten_result(result["payload"])
+    return result
+
+
 def cmd_result(args: argparse.Namespace) -> int:
-    print(json.dumps(job_result(args.job_id), ensure_ascii=False, indent=2))
+    result = job_result(args.job_id) if args.full else host_result(args.job_id)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
     return 0
 
 
@@ -757,26 +803,41 @@ def cmd_wait(args: argparse.Namespace) -> int:
     if budget_seconds <= 0:
         raise RuntimeError("--timeout must be positive")
     deadline = time.monotonic() + budget_seconds
-    while True:
-        job = refresh_job(read_job(args.job_id))
-        status = job.get("status")
-        if not is_unfinished(status):
-            print(json.dumps(job_result(args.job_id), ensure_ascii=False, indent=2))
-            return _exit_code(status)
-        if time.monotonic() >= deadline:
-            print(
-                json.dumps(
-                    {
-                        "job_id": args.job_id,
-                        "status": status,
-                        "message": "wait timeout expired; call wait again",
-                    },
-                    ensure_ascii=False,
-                    indent=2,
-                )
-            )
-            return JOB_EXIT_CODES["running"]
-        time.sleep(min(2.0, max(0.1, deadline - time.monotonic())))
+    ids = list(dict.fromkeys([args.job_id, *getattr(args, "more_job_ids", ())]))
+    pending = dict.fromkeys(ids)
+    results = {}
+    codes = {}
+    while pending:
+        for job_id in list(pending):
+            try:
+                status = refresh_job(read_job(job_id)).get("status")
+                if is_unfinished(status):
+                    pending[job_id] = status
+                    continue
+                results[job_id] = host_result(job_id)
+                codes[job_id] = _exit_code(status)
+            except (RuntimeError, OSError) as exc:
+                if len(ids) == 1:
+                    raise
+                results[job_id] = {"job_id": job_id, "status": "error", "error": str(exc)}
+                codes[job_id] = 3
+            del pending[job_id]
+        remaining = deadline - time.monotonic()
+        if not pending or remaining <= 0:
+            break
+        time.sleep(min(2.0, remaining))
+
+    if len(ids) == 1:
+        output = results.get(args.job_id) if not pending else {
+            "job_id": args.job_id, "status": pending[args.job_id], "message": "wait timeout expired; call wait again"
+        }
+        code = codes.get(args.job_id, JOB_EXIT_CODES["running"])
+    else:
+        output = {"results": [results[k] for k in ids if k in results], "pending": list(pending)}
+        # Return finished answers only once. The caller resumes with just the pending IDs.
+        code = 2 if pending else next((c for c in (3, 1, 4) if c in codes.values()), 0)
+    print(json.dumps(output, ensure_ascii=False, indent=2))
+    return code
 
 
 def signal_process_group(pid: int, sig: signal.Signals) -> None:

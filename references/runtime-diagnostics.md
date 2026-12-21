@@ -5,7 +5,7 @@ Use this reference before a first run in a new environment, after a wrapper erro
 ## Classify the failure
 
 1. Confirm `command -v agy`, `agy --version`, and `agy models`. A model-list success does not prove that generation is authorized for the current account.
-2. Inspect the wrapper's stderr and temporary diagnostics. Do not rely on a generic `Agent execution terminated due to error` message when a log contains a more specific cause.
+2. Inspect the wrapper's stderr. The private evidence directory holds provider stderr in `stderr.log` and the provider log in `agy.log` when available. Start with the relevant lines. Successful runs omit routine provider messages from the terminal. Do not rely on a generic `Agent execution terminated due to error` message when a log contains a more specific cause.
 3. Distinguish the result shape:
    - `SUCCESS` with a response: worker produced output; inspect the workspace independently.
    - AGY printed `print timeout after ... with turn in progress`: the turn was cut short. The wrapper then runs one no-tools wrap-up turn in the same conversation (300 s) that asks the worker to report what it already did. A recovered run is `done_with_warnings` with `recovered after timeout_while_working` (or `stuck_tool`): the report may list unfinished parts, so check them. If the wrap-up also fails, the run fails with exit 124; the error's `failure_kind` is `timeout_while_working` (model still working; `progress` shows completed steps and output tokens) or `stuck_tool` (`stuck_step` names the tool step AGY was waiting on). Narrow the task, or retry once with a larger `--timeout-seconds`.

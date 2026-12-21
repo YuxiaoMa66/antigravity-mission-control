@@ -19,6 +19,12 @@
 | `prune --older-than DURATION [--yes]` | Delete finished jobs older than a duration |
 | `skill` | Install, update, inspect or recoverably uninstall the Skill (`--host auto\|codex\|claude\|all`) |
 
+## Collect jobs
+
+`agy-mc wait JOB_A JOB_B --timeout 15m` uses one shared deadline. One ID returns the usual object. Multiple distinct IDs return completed `results` in request order and unfinished IDs in `pending`. Exit 2 takes priority while any job is unfinished. Inspect the returned results and wait only for pending IDs. Once all jobs finish, failures (3) take priority over cancellation (4). Success and warnings return 0. Duplicate IDs are collected once.
+
+Read `payload.response` for the answer. Routine successful provider diagnostics stay in the evidence directory in `stderr.log` and `agy.log` when present. Legacy results point to their original record via `result_path`. Use `agy-mc result JOB --full` to see the stored record including legacy stdout. Logs and streams can contain sensitive data.
+
 ## Job states and exit codes
 
 | State | Exit | Meaning |

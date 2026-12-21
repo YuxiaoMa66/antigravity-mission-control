@@ -236,10 +236,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     result_parser = subparsers.add_parser("result", help="Print a completed job result")
     result_parser.add_argument("job_id")
+    result_parser.add_argument("--full", action="store_true", help="Print the stored result verbatim, including legacy stdout")
     result_parser.set_defaults(func=cmd_result)
 
-    wait_parser = subparsers.add_parser("wait", help="Wait for a job and print its result")
+    wait_parser = subparsers.add_parser("wait", help="Collect one or more jobs with a shared timeout")
     wait_parser.add_argument("job_id")
+    wait_parser.add_argument("more_job_ids", nargs="*", metavar="job_id")
     wait_parser.add_argument("--timeout", default="100s")
     wait_parser.add_argument("--timeout-seconds", dest="timeout_seconds_override", type=int)
     wait_parser.set_defaults(func=cmd_wait)

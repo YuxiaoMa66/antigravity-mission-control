@@ -43,6 +43,9 @@ elif "stream-json" in sys.argv:
         from pathlib import Path
         Path("user.txt").write_text("worker change\n")
         Path("worker-new.txt").write_text("new output\n")
+    if os.environ.get("FAKE_AGY_LOG"):
+        with open(sys.argv[sys.argv.index("--log-file") + 1], "w") as log:
+            log.write(os.environ["FAKE_AGY_LOG"])
     if os.environ.get("FAKE_AGY_STDERR"):
         print(os.environ["FAKE_AGY_STDERR"], file=sys.stderr)
     print(json.dumps({"event": "init", "conversation_id": "fake-conversation"}))

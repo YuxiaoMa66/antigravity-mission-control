@@ -22,16 +22,19 @@ The command returns JSON with `job_id`, role, model, workspace, result path, log
 
 ## Collect
 
-Use one wait command per job. The wait command prints the result envelope when the worker reaches a terminal state. The worker's answer is in `payload`; AGY's raw event stream is not printed but kept at `stdout_path`, so open it only to diagnose a failure:
+Collect one job or a group of independent jobs in one command. The worker's answer is in `payload.response`. Inspect `stdout_path` only for diagnostics. A legacy result may instead point to its original JSON via `result_path`.
 
 ```bash
 agy-mc wait <job-id> --timeout 300s
+agy-mc wait <job-a> <job-b> --timeout 15m
 ```
+
+A single ID returns the usual job object. Multiple distinct IDs share one deadline and return `results` in request order and a list of unfinished IDs in `pending`. Inspect all returned results, including errors. If any jobs are pending, exit 2 takes priority and the next wait takes **only those IDs**. Once all jobs finish, failures take priority over cancellation. Do not fetch a completed answer again. Use `result <job-id> --full` only to inspect the original stored JSON, which can include a large legacy stream.
 
 Exit codes are machine-readable:
 
 - `0` — completed, including `done_with_warnings`;
-- `2` — still running when this wait budget expired; run the same wait again;
+- `2` — still running when this wait budget expired; wait again for unfinished jobs only;
 - `3` — worker error or crash;
 - `4` — canceled;
 - `1` — invalid or unknown job request.
