@@ -1,0 +1,232 @@
+{
+  "date": "2026-12-21",
+  "codex_cli": "0.179.0",
+  "agy_cli": "1.6.1",
+  "codex_model": "gpt-6.3-astra",
+  "reasoning": "high",
+  "rates_per_million": {
+    "uncached": 200,
+    "cached": 10,
+    "output": 1000
+  },
+  "runs": [
+    {
+      "run": "01-old",
+      "amc": "1.0.0",
+      "agy_model": "gemini-helium-high",
+      "profile": "standard",
+      "strategy": "C",
+      "worker_status": "done",
+      "agy_seconds": 53.1,
+      "elapsed_seconds": 78.95,
+      "agy_stream_bytes": 33398,
+      "answer_chars": 2982,
+      "result_bytes": 45974,
+      "result_sha256": "47573efb20794d0c12ef55aebb623f2bf57feb46b31ade1575b057ea9b9dd057",
+      "collection_match": true,
+      "commands": 4,
+      "passed": 25,
+      "checks": 25,
+      "failed": [],
+      "unit_methods": 6,
+      "cx_usage": {
+        "input_tokens": 114028,
+        "cached_input_tokens": 88030,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 410,
+        "reasoning_output_tokens": 11
+      },
+      "uncached_input": 25998,
+      "estimated_standard_credits": 6.4899,
+      "diff_bytes": 15903,
+      "worker_permission_mode": [
+        "always-proceed"
+      ],
+      "cx_tools": 4
+    },
+    {
+      "run": "02-new",
+      "amc": "1.0.1",
+      "agy_model": "gemini-helium-high",
+      "profile": "standard",
+      "strategy": "C",
+      "worker_status": "done",
+      "agy_seconds": 48.8,
+      "elapsed_seconds": 84.21,
+      "agy_stream_bytes": 33711,
+      "answer_chars": 3154,
+      "result_bytes": 4822,
+      "result_sha256": "7f4e0736c85112032d2ed3051f8f659ec88faab7bb45f0ab30ea5b6f7e6218b7",
+      "collection_match": true,
+      "commands": 4,
+      "passed": 25,
+      "checks": 25,
+      "failed": [],
+      "unit_methods": 6,
+      "cx_usage": {
+        "input_tokens": 124279,
+        "cached_input_tokens": 109670,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 381,
+        "reasoning_output_tokens": 0
+      },
+      "uncached_input": 14609,
+      "estimated_standard_credits": 4.3995,
+      "diff_bytes": 15524,
+      "worker_permission_mode": [
+        "always-proceed"
+      ],
+      "cx_tools": 6
+    },
+    {
+      "run": "03-new",
+      "amc": "1.0.1",
+      "agy_model": "gemini-helium-high",
+      "profile": "standard",
+      "strategy": "C",
+      "worker_status": "done",
+      "agy_seconds": 47.5,
+      "elapsed_seconds": 73.03,
+      "agy_stream_bytes": 33704,
+      "answer_chars": 3014,
+      "result_bytes": 4650,
+      "result_sha256": "daf306aed5a1614339cb80d4dd2049d290f45fe83adfa857ceced64fc479ff3b",
+      "collection_match": true,
+      "commands": 4,
+      "passed": 25,
+      "checks": 25,
+      "failed": [],
+      "unit_methods": 6,
+      "cx_usage": {
+        "input_tokens": 89889,
+        "cached_input_tokens": 75903,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 400,
+        "reasoning_output_tokens": 73
+      },
+      "uncached_input": 13986,
+      "estimated_standard_credits": 3.95623,
+      "diff_bytes": 14698,
+      "worker_permission_mode": [
+        "always-proceed"
+      ],
+      "cx_tools": 4
+    },
+    {
+      "run": "04-old",
+      "amc": "1.0.0",
+      "agy_model": "gemini-helium-high",
+      "profile": "standard",
+      "strategy": "C",
+      "worker_status": "done",
+      "agy_seconds": 46.5,
+      "elapsed_seconds": 68.32,
+      "agy_stream_bytes": 35484,
+      "answer_chars": 3126,
+      "result_bytes": 48610,
+      "result_sha256": "7d9b12b19b8ded38a40f36dc26d676c2fd25c4c72e65e3bc414f7313bd4d5b49",
+      "collection_match": true,
+      "commands": 4,
+      "passed": 25,
+      "checks": 25,
+      "failed": [],
+      "unit_methods": 7,
+      "cx_usage": {
+        "input_tokens": 130590,
+        "cached_input_tokens": 104862,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 382,
+        "reasoning_output_tokens": 11
+      },
+      "uncached_input": 25728,
+      "estimated_standard_credits": 6.57622,
+      "diff_bytes": 15018,
+      "worker_permission_mode": [
+        "always-proceed"
+      ],
+      "cx_tools": 5
+    }
+  ],
+  "summary": {
+    "estimated_standard_credits": {
+      "old_mean": 6.53306,
+      "new_mean": 4.177865,
+      "reduction_pct": 36.05
+    },
+    "uncached_input": {
+      "old_mean": 25863,
+      "new_mean": 14297.5,
+      "reduction_pct": 44.72
+    },
+    "cached_input_tokens": {
+      "old_mean": 96446,
+      "new_mean": 92786.5,
+      "reduction_pct": 3.79
+    },
+    "input_tokens": {
+      "old_mean": 122309,
+      "new_mean": 107084,
+      "reduction_pct": 12.45
+    },
+    "output_tokens": {
+      "old_mean": 396,
+      "new_mean": 390.5,
+      "reduction_pct": 1.39
+    },
+    "result_bytes": {
+      "old_mean": 47292,
+      "new_mean": 4736,
+      "reduction_pct": 89.99
+    },
+    "elapsed_seconds": {
+      "old_mean": 73.635,
+      "new_mean": 78.62,
+      "reduction_pct": -6.77
+    },
+    "agy_seconds": {
+      "old_mean": 49.8,
+      "new_mean": 48.15,
+      "reduction_pct": 3.31
+    },
+    "diff_bytes": {
+      "old_mean": 15460.5,
+      "new_mean": 15111,
+      "reduction_pct": 2.26
+    }
+  },
+  "paired_reductions_pct": [
+    32.21,
+    39.84
+  ],
+  "design": "Two live executions per version. Fixed task, caller prompt, strategy, implementer, independent tests and starting files. Old/new/new/old. No replay. Tool calls and generated code varied. Codex tool outputs may be truncated. Credits estimated using standard rates, not account deductions.",
+  "rate_source": "https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business",
+  "source_identifiers": {
+    "1.0.0": "9811c51ea5ed036d2be3111a655886dba303819f",
+    "1.0.1": "local preview on c0fe079"
+  },
+  "package_sha256": {
+    "1.0.0": "9182ff76d75784de1f8a6aede484d75747e8447087c190146c88fcf48d1de88e",
+    "1.0.1": "392cf2544cc53887f5670d464c304f1c5693a0ceb145be36c3fd0a8c774d36d6"
+  },
+  "source_hash_note": "SHA-256 of sorted Python json.dumps mapping paths under antigravity_mission_control/ to their SHA-256 digests, including bundled skill files.",
+  "fixture_sha256": {
+    "check.py": "bf4b55aed510451cc02d895ee63fed637b86c92892a5566969c1bec42dc1e0cb",
+    "cx.txt": "5708fff54fab81db0e2c10c59a950031e7698b45f04345b9de33acb955b67a7f",
+    "starter/README.md": "7a16adc082f846ffbb50efb9a6fae736ee16f7157f0868aa0df29213342fd352",
+    "starter/cx_usage.py": "3a383aa9cad09f3c4ccae96df5d5b4eb9990071289f4e91e30cb8f5647e8c30f",
+    "starter/test_usage.py": "20ab85d6e657cc80daf045111ff625e663bb2fde81c0a533cc2193e0a5d88c38"
+  },
+  "scope": "Build and test multi-file aggregation, cache accounting, validation and JSON output in a Python CLI. Measured from the Codex request through inspection, pre-approved AGY dispatch, wait, diff review, independent checks and verdict. Excludes harness setup and subsequent analysis.",
+  "permissions": "Standard AMC profile, accept-edits in a temporary trusted project. Existing AGY toolPermission reported always-proceed in all four runs. No unrestricted flag.",
+  "formula": "((input_tokens - cached_input_tokens) * 200 + cached_input_tokens * 10 + output_tokens * 1000) / 1000000",
+  "paired_run_ids": [
+    [
+      "01-old",
+      "02-new"
+    ],
+    [
+      "04-old",
+      "03-new"
+    ]
+  ]
+}

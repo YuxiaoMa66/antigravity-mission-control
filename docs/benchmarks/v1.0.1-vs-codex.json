@@ -1,0 +1,253 @@
+{
+  "date": "2026-12-21",
+  "scope": "SQLite usage ledger, three consecutive development stages with unchanged starter, requirements and independent acceptance tests. Two new Codex-only sessions compared to the two earlier live v1.0.1 sessions. No AGY calls in the solo runs. The two arms ran in separate blocks, not randomized.",
+  "cli": "codex-cli 0.179.0",
+  "model": "gpt-6.3-astra",
+  "reasoning": "high",
+  "source": "https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business",
+  "rates_per_million": {
+    "uncached": 200,
+    "cached": 10,
+    "output": 1000
+  },
+  "metric": "Standard-rate equivalent credits = ((input_tokens-cached_input_tokens)*200 + cached_input_tokens*10 + output_tokens*1000)/1000000. Actual subscription deductions unavailable. Excludes Gemini usage, setup, offline checks and outer analysis.",
+  "v1.0.1_package_sha256": "392cf2544cc53887f5670d464c304f1c5693a0ceb145be36c3fd0a8c774d36d6",
+  "previous_study_sha256": "90b5ca8fc0cb8249e98bdb0d70614934c9e07fec2324dbf2f82c6830940b7026",
+  "fixture_sha256": {
+    "check.py": "2fb866a138a72e6edde3258de17f2cb4934de92f93b6e372a0b4802e60618375",
+    "starter/README.md": "b0802144962deafb2b4ca9f129cbb761ca239a82dede9c992cf941b8ae58caff",
+    "starter/ledger.py": "a139c9610423c7879d29f43bf41c355950f5d2d49c90a80cd33bd1775b1cf8f1",
+    "starter/report.py": "9430d73ba5bce4a0525bb7451ec69a02a400eb885a12e5f3182950d852062f5a",
+    "starter/store.py": "63acbad8b73ca6d686ba51a469429a3ff49e3de164e667faa08173a86e612e4f",
+    "starter/test_ledger.py": "3a690eff9244f050d165a7883a06eefa984ebba1c17dee6696c265ccdf262d78"
+  },
+  "inspection_sha256": "289569a920dfa284d97fcf48b5280b5aee4c0abefd92b3e1d4333bced0f387aa",
+  "solo_prompt_sha256": "79ddf5320103f228d815f2b08abd03cbee53633b6f63c90cdc7802dfb210f22d",
+  "runs": [
+    {
+      "run": "01-solo",
+      "arm": "solo",
+      "usage": {
+        "input_tokens": 325188,
+        "cached_input_tokens": 300964,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 7266,
+        "reasoning_output_tokens": 681
+      },
+      "uncached_input": 24224,
+      "uncached_microcredits": 4844800,
+      "cached_microcredits": 3009640,
+      "output_microcredits": 7266000,
+      "estimated_standard_credits": 15.12044,
+      "seconds": 189.52,
+      "tool_calls": 13,
+      "commands": 11,
+      "diff_bytes": 27337,
+      "unit_tests": 15,
+      "stage_checks": [
+        {
+          "passed": 22,
+          "total": 22,
+          "failed": []
+        },
+        {
+          "passed": 32,
+          "total": 32,
+          "failed": []
+        },
+        {
+          "passed": 51,
+          "total": 51,
+          "failed": []
+        }
+      ],
+      "usage_sha256": "ae42ba48286b2107132bdbfbba34ad95f35fde32587e4cc5bdf364d0e86ca7c8"
+    },
+    {
+      "run": "02-solo",
+      "arm": "solo",
+      "usage": {
+        "input_tokens": 252662,
+        "cached_input_tokens": 229433,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 6521,
+        "reasoning_output_tokens": 248
+      },
+      "uncached_input": 23229,
+      "uncached_microcredits": 4645800,
+      "cached_microcredits": 2294330,
+      "output_microcredits": 6521000,
+      "estimated_standard_credits": 13.46113,
+      "seconds": 170.35,
+      "tool_calls": 10,
+      "commands": 8,
+      "diff_bytes": 27154,
+      "unit_tests": 16,
+      "stage_checks": [
+        {
+          "passed": 22,
+          "total": 22,
+          "failed": []
+        },
+        {
+          "passed": 32,
+          "total": 32,
+          "failed": []
+        },
+        {
+          "passed": 51,
+          "total": 51,
+          "failed": []
+        }
+      ],
+      "usage_sha256": "4dd41c30a19d8099ce013760d5dffd3410944757a2e565075a38add22fec0c85"
+    },
+    {
+      "run": "02-new",
+      "arm": "v1.0.1",
+      "usage": {
+        "input_tokens": 372739,
+        "cached_input_tokens": 338112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 932,
+        "reasoning_output_tokens": 69
+      },
+      "uncached_input": 34627,
+      "uncached_microcredits": 6925400,
+      "cached_microcredits": 3381120,
+      "output_microcredits": 932000,
+      "estimated_standard_credits": 11.23852,
+      "seconds": 221.34,
+      "tool_calls": 13,
+      "commands": 10,
+      "diff_bytes": 68708,
+      "unit_tests": 18,
+      "stage_checks": [
+        {
+          "passed": 22,
+          "total": 22,
+          "failed": []
+        },
+        {
+          "passed": 32,
+          "total": 32,
+          "failed": []
+        },
+        {
+          "passed": 51,
+          "total": 51,
+          "failed": []
+        }
+      ],
+      "usage_sha256": "c48b6f83faed7e6606d4dbeb13c8c3e963298442bf6ae2c28854281d7acbf7fd"
+    },
+    {
+      "run": "03-new",
+      "arm": "v1.0.1",
+      "usage": {
+        "input_tokens": 365749,
+        "cached_input_tokens": 332898,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 839,
+        "reasoning_output_tokens": 21
+      },
+      "uncached_input": 32851,
+      "uncached_microcredits": 6570200,
+      "cached_microcredits": 3328980,
+      "output_microcredits": 839000,
+      "estimated_standard_credits": 10.73818,
+      "seconds": 241.59,
+      "tool_calls": 13,
+      "commands": 10,
+      "diff_bytes": 68819,
+      "unit_tests": 13,
+      "stage_checks": [
+        {
+          "passed": 22,
+          "total": 22,
+          "failed": []
+        },
+        {
+          "passed": 32,
+          "total": 32,
+          "failed": []
+        },
+        {
+          "passed": 51,
+          "total": 51,
+          "failed": []
+        }
+      ],
+      "usage_sha256": "efbfeac485124eb0e93843703c77a64283b2ac3b103bb2b7634dc8f52561871d"
+    }
+  ],
+  "means": {
+    "estimated_standard_credits": {
+      "solo": 14.290785,
+      "v1.0.1": 10.98835,
+      "reduction_pct": 23.109
+    },
+    "seconds": {
+      "solo": 179.935,
+      "v1.0.1": 231.465,
+      "reduction_pct": -28.638
+    },
+    "input_tokens": {
+      "solo": 288925,
+      "v1.0.1": 369244,
+      "reduction_pct": -27.799
+    },
+    "uncached_input": {
+      "solo": 23726.5,
+      "v1.0.1": 33739,
+      "reduction_pct": -42.2
+    },
+    "cached_input_tokens": {
+      "solo": 265198.5,
+      "v1.0.1": 335505,
+      "reduction_pct": -26.511
+    },
+    "output_tokens": {
+      "solo": 6893.5,
+      "v1.0.1": 885.5,
+      "reduction_pct": 87.155
+    },
+    "uncached_microcredits": {
+      "solo": 4745300,
+      "v1.0.1": 6747800,
+      "reduction_pct": -42.2
+    },
+    "cached_microcredits": {
+      "solo": 2651985,
+      "v1.0.1": 3355050,
+      "reduction_pct": -26.511
+    },
+    "output_microcredits": {
+      "solo": 6893500,
+      "v1.0.1": 885500,
+      "reduction_pct": 87.155
+    },
+    "tool_calls": {
+      "solo": 11.5,
+      "v1.0.1": 13,
+      "reduction_pct": -13.043
+    },
+    "commands": {
+      "solo": 9.5,
+      "v1.0.1": 10,
+      "reduction_pct": -5.263
+    },
+    "diff_bytes": {
+      "solo": 27245.5,
+      "v1.0.1": 68763.5,
+      "reduction_pct": -152.385
+    },
+    "unit_tests": {
+      "solo": 15.5,
+      "v1.0.1": 15.5,
+      "reduction_pct": 0.0
+    }
+  },
+  "credits_saved_per_task": 3.302435,
+  "seconds_added_per_task": 51.53
+}

@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-21
 
 - Collecting a worker's answer no longer puts AGY's raw event stream into the host's context. Across 280 local jobs the stream was a median 179 KB, almost all of it text-delta and tool-output events.
-  - `run` prints a short stream: init and result when the turn answered, otherwise one merged line per step with tool output reduced to its length. Median output drops to 12 KB; the parsed result was identical on all 280 jobs.
-  - The full stream is saved as `stream.jsonl` in the run's evidence directory.
-  - `wait` and `result` no longer print a `stdout` field; the result carries `stdout_path` to that file, and the answer stays in `payload`.
-- Codex host notes say how to wait: one wait sized to the shell timeout, no short polling loops.
+  - `run` prints a short stream: init and result when the turn answered, otherwise one merged line per step with tool output reduced to its length. The full stream is saved as `stream.jsonl` in the run's evidence directory.
+  - Background results carry one copy of the answer in `payload.response` and point to the stream with `stdout_path`. Older job files stay intact; `wait` and `result` project them the same way, and `result JOB --full` prints the stored record.
+  - On a clean success, routine provider stderr and logs stay in private evidence (`stderr.log`, `agy.log`). Warnings and failures still surface diagnostics.
+- A single `wait jobA jobB ...` collects several jobs against one deadline. On timeout, retry only the IDs in `pending`.
+- Codex host notes say how to wait: one long wait matched to the shell deadline, no short polling loops.
+- Measured on 2026-12-21 with Codex CLI 0.179.0 and AGY 1.6.1 (Gemini Helium High), estimated at OpenAI Standard rates; the measured 1.0.1 package hash matches this release's source:
+  - [Live development comparison](docs/releases/v1.0.1.md#live-development-comparison): the result returned to the host fell from 47,292 to 4,736 bytes and mean estimated Codex credits from 6.53 to 4.18 per task (36%). All four implementations passed the same 25 checks. [Measurements](docs/benchmarks/v1.0.1.json).
+  - [Three-stage development benchmark](docs/releases/v1.0.1.md#three-stage-development-benchmark), one AGY conversation per task: mean estimated Codex credits fell from 19.91 to 10.99 (44.8%) across two runs per version. All four passed the same stage checks. [Measurements](docs/benchmarks/v1.0.1-multiturn.json).
+  - On the same three-stage task, [Codex working alone vs. v1.0.1](docs/releases/v1.0.1.md#codex-working-alone) averaged 14.29 vs. 10.99 estimated Codex credits: delegation saved 23.1% of host credits and took 51.5 seconds longer on average. Gemini usage is separate. [Measurements](docs/benchmarks/v1.0.1-vs-codex.json).
+- Verified on 2026-12-21: `scripts/real_agy_check.py` from the release source against AGY 1.6.1 with `gemini-helium-high`: one full run, 19/19.
 
 ## 1.0.0 - 2026-12-21
 

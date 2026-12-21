@@ -11,9 +11,9 @@
 
 Policy-aware orchestration for the Antigravity CLI (`agy`): route work to exact models, bind approvals to the task, serialize editing workers, verify cancellation, and watch live quota. Your coding agent (Codex or Claude Code) remains responsible for acceptance.
 
-<p align="center"><img src="assets/release-v1.0.0.svg" width="920" alt="Antigravity Mission Control v1.0.0 operational control board"></p>
+<p align="center"><img src="assets/release-v1.0.1.svg" width="920" alt="Antigravity Mission Control v1.0.1 operational control board"></p>
 
-> **v1.0.0** runs scouting and implementation on Gemini Helium, Hydrogen's successor, with Hydrogen as fallback. B planning and review stay on Neon. See the [release notes](docs/releases/v1.0.0.md).
+> **v1.0.1** cuts what a collected job returns to the host by about 90%: one copy of the answer, with the full stream and logs kept on disk. `wait` can collect several jobs at once. See the [release notes](docs/releases/v1.0.1.md).
 >
 > Independent community project; not affiliated with Google or Antigravity.
 
@@ -26,7 +26,7 @@ Open and read https://github.com/YuxiaoMa66/antigravity-mission-control before m
 
 1. Check whether `agy` is installed and signed in.
 2. Show me the exact commands and target paths, then wait for my confirmation.
-3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@1.0.0` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
+3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@1.0.1` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
 4. Run `agy-mc doctor` and report the installed versions and paths.
 5. Before delegating project work, show me the A/B/C roster choices with exact available model slugs and wait for my selection.
 
@@ -62,11 +62,23 @@ These illustrations show command excerpts and workflow summaries. Paths, IDs and
 
 ## Put the quota you already have to work
 
-If your account includes a Google One AI plan or an eligible student offer, you may already have a year of Gemini access. That quota can sit idle while Antigravity's desktop client breaks your rhythm and its CLI never quite becomes home. Your coding agent has become muscle memory, but its allowance can vanish before lunch and a slow turn may take the scenic route. Hydrogen is the default for fast execution.
+If your account includes a Google One AI plan or an eligible student offer, you may already have a year of Gemini access. That quota can sit idle while Antigravity's desktop client breaks your rhythm and its CLI never quite becomes home. Your coding agent has become muscle memory, but its allowance can vanish before lunch and a slow turn may take the scenic route. Helium is the default for fast execution.
 
 Install Mission Control in the harness you already know, Codex or Claude Code. Let it act as product manager, supervising editor, and suspicious acceptance reviewer. Give the implementation tickets to Antigravity. The host agent defines scope, approves authority, inspects diffs, and runs the checks; AGY workers do the typing.
 
 Bring your own eligible Google account and quota. Mission Control neither creates a subscription nor increases provider limits.
+
+### What delegation costs your host agent
+
+Handing work to AGY only saves host quota if collecting the result is cheap. Since v1.0.1, a collected job returns one copy of the answer; the full event stream and logs stay on disk. Measured with Codex on 2026-12-21:
+
+| Per task, mean of two runs | v1.0.0 | v1.0.1 |
+|---|---:|---:|
+| Result returned to the host | 47,292 bytes | 4,736 bytes |
+| Estimated Codex credits, one-stage task | 6.53 | 4.18 (−36%) |
+| Estimated Codex credits, three-stage task | 19.91 | 10.99 (−45%) |
+
+On the same three-stage task, Codex working alone averaged 14.29 credits, so delegating through v1.0.1 used 23% fewer Codex credits and took about 50 seconds longer. These are small samples estimated at OpenAI Standard rates; they exclude Gemini usage and do not show actual subscription deductions. Details: [release notes](docs/releases/v1.0.1.md) and [measurements](docs/benchmarks/).
 
 ### The control loop keeps the work on course
 
@@ -122,7 +134,7 @@ npx antigravity-mission-control@latest status
 Direct Python installation is also supported:
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.1"
 agy-mc skill install --host auto
 agy-mc doctor
 ```
@@ -182,12 +194,15 @@ Add `--background`, then use:
 agy-mc status [job-id]
 agy-mc status --limit 20 --state running --state canceling
 agy-mc wait <job-id> --timeout 10m
+agy-mc wait <job-a> <job-b> --timeout 15m
 agy-mc result <job-id>
 agy-mc cancel <job-id>
 agy-mc continue <job-id> --prompt-file /private/follow-up.txt
 agy-mc prune --older-than 7d
 agy-mc prune --older-than 7d --yes
 ```
+
+`wait` with several job IDs shares one deadline and returns finished results plus the IDs still `pending`; on exit 2, wait again for the pending IDs only. Read the answer from `payload.response`. The full event stream stays at `stdout_path`.
 
 Editing jobs use an OS-level non-blocking lock per canonical workspace. `cancel` records `canceling`, waits after TERM, escalates to KILL if required, and reports `canceled` only after process exit is confirmed.
 

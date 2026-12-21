@@ -11,9 +11,9 @@
 
 面向 Antigravity CLI（`agy`）的策略化任务控制层：将工作路由到精确模型，把批准绑定到具体任务，串行保护编辑 worker，确认取消结果并实时查看额度；最终验收始终由你的 coding agent（Codex 或 Claude Code）负责。
 
-<p align="center"><img src="assets/release-v1.0.0.svg" width="920" alt="Antigravity Mission Control v1.0.0 操作控制板"></p>
+<p align="center"><img src="assets/release-v1.0.1.svg" width="920" alt="Antigravity Mission Control v1.0.1 操作控制板"></p>
 
-> **v1.0.0 正式版**：侦察和实现改用 Hydrogen 的继任者 Gemini Helium，Hydrogen 作为回退。B 的规划和审核仍使用 Neon。详见[版本说明](docs/releases/v1.0.0.zh-CN.md)。
+> **v1.0.1 正式版**：收取任务结果时返回给宿主的数据减少约 90%，只返回一份回答，完整事件流和日志保存在本机。`wait` 可以一次收集多个任务。详见[版本说明](docs/releases/v1.0.1.zh-CN.md)。
 >
 > 本项目为独立社区项目，与 Google 或 Antigravity 无官方隶属关系。
 
@@ -26,7 +26,7 @@
 
 1. 检查 `agy` 是否已经安装并完成登录。
 2. 向我展示将执行的精确命令和目标路径，等我确认后再继续。
-3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@1.0.0`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
+3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@1.0.1`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
 4. 运行 `agy-mc doctor`，然后报告安装版本和路径。
 5. 开始委派项目任务前，使用当前可用的精确模型 slug 向我展示 A/B/C 三套阵容，等我选择后再执行。
 
@@ -62,11 +62,23 @@ Agent 会阅读本页的安装步骤和安全边界，完成检查后回报结�
 
 ## 别让已经薅到的 Gemini 在账号里吃灰
 
-如果你手里正好有 Google One AI 订阅，或者拿到了符合条件的学生一年福利，账号里可能已经躺着一批 Gemini 额度。Antigravity 客户端像写到一半换键盘，CLI 也未必顺手；你的 coding agent 倒是已经用出肌肉记忆，可额度常常午饭前就见底，模型偶尔还爱走观光路线。现在可以用 Hydrogen 承接日常执行。
+如果你手里正好有 Google One AI 订阅，或者拿到了符合条件的学生一年福利，账号里可能已经躺着一批 Gemini 额度。Antigravity 客户端像写到一半换键盘，CLI 也未必顺手；你的 coding agent 倒是已经用出肌肉记忆，可额度常常午饭前就见底，模型偶尔还爱走观光路线。现在默认用 Helium 承接日常执行。
 
 把 Mission Control 装进你熟悉的 harness，Codex 或 Claude Code 都行。让它当产品经理、总监和爱挑刺的验收官，把实现工单交给 Antigravity。宿主 agent 定范围、批权限、看 diff、跑测试；AGY worker 负责干活。
 
 Google 账号资格和额度由你自己提供。Mission Control 不送订阅，也不会把提供商额度凭空变多。
+
+### 宿主 agent 要花多少额度
+
+把活交给 AGY，只有收结果足够便宜，才真能省下宿主的额度。从 v1.0.1 起，收取任务结果时只返回一份回答，完整事件流和日志留在本机。2026 年 12 月 21 日用 Codex 实测：
+
+| 每个任务，两次平均 | v1.0.0 | v1.0.1 |
+|---|---:|---:|
+| 返回给宿主的结果大小 | 47,292 字节 | 4,736 字节 |
+| 单阶段任务，Codex 估算用量（credits） | 6.53 | 4.18（−36%） |
+| 三阶段任务，Codex 估算用量（credits） | 19.91 | 10.99（−45%） |
+
+同样的三阶段任务，Codex 单独开发平均用 14.29 credits；通过 v1.0.1 交给 AGY，Codex 用量少 23%，平均多花约 50 秒。样本很小，按 OpenAI Standard 费率估算，不含 Gemini 用量，也不代表订阅实际扣减。详见[版本说明](docs/releases/v1.0.1.zh-CN.md)和[测量数据](docs/benchmarks/)。
 
 ### 用结构和审核把任务拉回正轨
 
@@ -122,7 +134,7 @@ npx antigravity-mission-control@latest status --lang zh
 也支持直接使用 Python：
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.1"
 agy-mc skill install --lang zh
 agy-mc doctor
 ```
@@ -182,12 +194,15 @@ agy-mc run \
 agy-mc status [job-id]
 agy-mc status --limit 20 --state running --state canceling
 agy-mc wait <job-id> --timeout 10m
+agy-mc wait <job-a> <job-b> --timeout 15m
 agy-mc result <job-id>
 agy-mc cancel <job-id>
 agy-mc continue <job-id> --prompt-file /private/follow-up.txt
 agy-mc prune --older-than 7d
 agy-mc prune --older-than 7d --yes
 ```
+
+`wait` 带多个任务 ID 时共用一个超时，返回已结束的结果和仍在 `pending` 的 ID；退出码为 2 时，下次只等待 pending 里的 ID。回答在 `payload.response`，完整事件流保存在 `stdout_path`。
 
 编辑任务按规范工作区使用操作系统级非阻塞锁。`cancel` 会先写入 `canceling`，发送 TERM 并等待，必要时升级到 KILL；只有确认进程退出后才报告 `canceled`。
 

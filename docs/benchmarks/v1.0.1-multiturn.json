@@ -1,0 +1,626 @@
+{
+  "date": "2026-12-21",
+  "codex_cli": "0.179.0",
+  "agy_cli": "1.6.1",
+  "codex_model": "gpt-6.3-astra",
+  "reasoning": "high",
+  "agy_model": "gemini-helium-high",
+  "strategy": "C",
+  "rates_per_million": {
+    "uncached": 200,
+    "cached": 10,
+    "output": 1000
+  },
+  "runs": [
+    {
+      "label": "01-old",
+      "version": "1.0.0",
+      "wall_seconds": 223.49,
+      "commands": 10,
+      "tool_calls": 13,
+      "cx_usage": {
+        "input_tokens": 571026,
+        "cached_input_tokens": 506122,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 846,
+        "reasoning_output_tokens": 36
+      },
+      "uncached_input": 64904,
+      "estimated_standard_credits": 18.88802,
+      "stages": [
+        {
+          "stage": 1,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "236ea0e931861dd18d61b69e85a5e4d626570a3a3bee124b46e0cc67c84a59b3",
+          "result_bytes": 46089,
+          "result_sha256": "19b50f3924a1b3198bec2af05ff5a541b5b3783898888acc4f82a454085c19d4",
+          "raw_stream_bytes": 33791,
+          "answer_chars": 2774,
+          "diff_bytes": 22667,
+          "agy_seconds": 60.47,
+          "agy_tokens": {
+            "input_tokens": 46491,
+            "output_tokens": 14318,
+            "thinking_tokens": 7019,
+            "cache_read_tokens": 124945,
+            "total_tokens": 60809
+          },
+          "passed": 22,
+          "total": 22,
+          "failures": [],
+          "unit_methods": 8,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 2,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "489b4a623951e73656f86974b98df50a65295f8e3079f9c9e42dcb42ffe4584c",
+          "result_bytes": 40417,
+          "result_sha256": "0df1d54f6b00e838beba1909cc92ffdd6f2268b82b49b3b859d9b93783899203",
+          "raw_stream_bytes": 29212,
+          "answer_chars": 2457,
+          "diff_bytes": 18744,
+          "agy_seconds": 57.93,
+          "agy_tokens": {
+            "input_tokens": 57964,
+            "output_tokens": 24231,
+            "thinking_tokens": 10052,
+            "cache_read_tokens": 307551,
+            "total_tokens": 82195
+          },
+          "passed": 32,
+          "total": 32,
+          "failures": [],
+          "unit_methods": 13,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 3,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "0146bdea4ea7a5f7bf37a4144af15522f1067aeaee5c2b812622465c6e155883",
+          "result_bytes": 46161,
+          "result_sha256": "6627c47e3e431e2f592e23bff9f5ab8cf7fa41bfb3e45b8c6cdf5a9d7d65d520",
+          "raw_stream_bytes": 33345,
+          "answer_chars": 3048,
+          "diff_bytes": 21613,
+          "agy_seconds": 49.31,
+          "agy_tokens": {
+            "input_tokens": 75546,
+            "output_tokens": 35521,
+            "thinking_tokens": 13677,
+            "cache_read_tokens": 533377,
+            "total_tokens": 111067
+          },
+          "passed": 51,
+          "total": 51,
+          "failures": [],
+          "unit_methods": 18,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        }
+      ],
+      "passed": 105,
+      "total": 105,
+      "raw_stream_bytes": 96348,
+      "result_bytes": 132667,
+      "diff_bytes": 63024,
+      "answer_chars": 8279,
+      "agy_seconds": 167.71,
+      "unit_methods": 18
+    },
+    {
+      "label": "02-new",
+      "version": "1.0.1",
+      "wall_seconds": 221.34,
+      "commands": 10,
+      "tool_calls": 13,
+      "cx_usage": {
+        "input_tokens": 372739,
+        "cached_input_tokens": 338112,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 932,
+        "reasoning_output_tokens": 69
+      },
+      "uncached_input": 34627,
+      "estimated_standard_credits": 11.23852,
+      "stages": [
+        {
+          "stage": 1,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "236ea0e931861dd18d61b69e85a5e4d626570a3a3bee124b46e0cc67c84a59b3",
+          "result_bytes": 4194,
+          "result_sha256": "bcfd78b01e7c21d3d1459427ef910257fcbba42ab4de5f917963c1f3a31bec2d",
+          "raw_stream_bytes": 31301,
+          "answer_chars": 2498,
+          "diff_bytes": 24155,
+          "agy_seconds": 65.62,
+          "agy_tokens": {
+            "input_tokens": 46375,
+            "output_tokens": 16213,
+            "thinking_tokens": 8492,
+            "cache_read_tokens": 127009,
+            "total_tokens": 62588
+          },
+          "passed": 22,
+          "total": 22,
+          "failures": [],
+          "unit_methods": 7,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 2,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "489b4a623951e73656f86974b98df50a65295f8e3079f9c9e42dcb42ffe4584c",
+          "result_bytes": 3789,
+          "result_sha256": "aaff637b73a56aeb94a4a630bffbafb33aca38f6a32b72c5b4a7a6457ad3a243",
+          "raw_stream_bytes": 24057,
+          "answer_chars": 2083,
+          "diff_bytes": 18748,
+          "agy_seconds": 41.67,
+          "agy_tokens": {
+            "input_tokens": 62126,
+            "output_tokens": 26278,
+            "thinking_tokens": 11952,
+            "cache_read_tokens": 312468,
+            "total_tokens": 88404
+          },
+          "passed": 32,
+          "total": 32,
+          "failures": [],
+          "unit_methods": 12,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 3,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "0146bdea4ea7a5f7bf37a4144af15522f1067aeaee5c2b812622465c6e155883",
+          "result_bytes": 4868,
+          "result_sha256": "897cb61d53b5c288de0c268ac7b1719e2fd36083b373d942b16b7bb97f074608",
+          "raw_stream_bytes": 34290,
+          "answer_chars": 3155,
+          "diff_bytes": 25805,
+          "agy_seconds": 59.22,
+          "agy_tokens": {
+            "input_tokens": 81798,
+            "output_tokens": 39987,
+            "thinking_tokens": 16875,
+            "cache_read_tokens": 669808,
+            "total_tokens": 121785
+          },
+          "passed": 51,
+          "total": 51,
+          "failures": [],
+          "unit_methods": 18,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        }
+      ],
+      "passed": 105,
+      "total": 105,
+      "raw_stream_bytes": 89648,
+      "result_bytes": 12851,
+      "diff_bytes": 68708,
+      "answer_chars": 7736,
+      "agy_seconds": 166.51,
+      "unit_methods": 18
+    },
+    {
+      "label": "03-new",
+      "version": "1.0.1",
+      "wall_seconds": 241.59,
+      "commands": 10,
+      "tool_calls": 13,
+      "cx_usage": {
+        "input_tokens": 365749,
+        "cached_input_tokens": 332898,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 839,
+        "reasoning_output_tokens": 21
+      },
+      "uncached_input": 32851,
+      "estimated_standard_credits": 10.73818,
+      "stages": [
+        {
+          "stage": 1,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "236ea0e931861dd18d61b69e85a5e4d626570a3a3bee124b46e0cc67c84a59b3",
+          "result_bytes": 4420,
+          "result_sha256": "baba475210c037058bc139cf0294e3ad4b2e48feec7031e32b5fc791ca0ec17d",
+          "raw_stream_bytes": 41263,
+          "answer_chars": 2766,
+          "diff_bytes": 24821,
+          "agy_seconds": 77.99,
+          "agy_tokens": {
+            "input_tokens": 50699,
+            "output_tokens": 18442,
+            "thinking_tokens": 7661,
+            "cache_read_tokens": 209084,
+            "total_tokens": 69141
+          },
+          "passed": 22,
+          "total": 22,
+          "failures": [],
+          "unit_methods": 5,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 2,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "489b4a623951e73656f86974b98df50a65295f8e3079f9c9e42dcb42ffe4584c",
+          "result_bytes": 4555,
+          "result_sha256": "8b5d48d336d78f3faba0772f7bf2cb36473aa73430979db8c8d81efe439b22aa",
+          "raw_stream_bytes": 38326,
+          "answer_chars": 2888,
+          "diff_bytes": 18743,
+          "agy_seconds": 50.38,
+          "agy_tokens": {
+            "input_tokens": 68595,
+            "output_tokens": 28820,
+            "thinking_tokens": 10831,
+            "cache_read_tokens": 456911,
+            "total_tokens": 97415
+          },
+          "passed": 32,
+          "total": 32,
+          "failures": [],
+          "unit_methods": 9,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 3,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "0146bdea4ea7a5f7bf37a4144af15522f1067aeaee5c2b812622465c6e155883",
+          "result_bytes": 5151,
+          "result_sha256": "1c153d2210039ac156bdd0ba8b0ff00b853f5909d3d71fa6e51656589537f5c0",
+          "raw_stream_bytes": 45238,
+          "answer_chars": 3482,
+          "diff_bytes": 25255,
+          "agy_seconds": 59.37,
+          "agy_tokens": {
+            "input_tokens": 88991,
+            "output_tokens": 43073,
+            "thinking_tokens": 15093,
+            "cache_read_tokens": 840984,
+            "total_tokens": 132064
+          },
+          "passed": 51,
+          "total": 51,
+          "failures": [],
+          "unit_methods": 13,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        }
+      ],
+      "passed": 105,
+      "total": 105,
+      "raw_stream_bytes": 124827,
+      "result_bytes": 14126,
+      "diff_bytes": 68819,
+      "answer_chars": 9136,
+      "agy_seconds": 187.74,
+      "unit_methods": 13
+    },
+    {
+      "label": "04-old",
+      "version": "1.0.0",
+      "wall_seconds": 257.52,
+      "commands": 10,
+      "tool_calls": 13,
+      "cx_usage": {
+        "input_tokens": 604586,
+        "cached_input_tokens": 530726,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 844,
+        "reasoning_output_tokens": 27
+      },
+      "uncached_input": 73860,
+      "estimated_standard_credits": 20.92326,
+      "stages": [
+        {
+          "stage": 1,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "236ea0e931861dd18d61b69e85a5e4d626570a3a3bee124b46e0cc67c84a59b3",
+          "result_bytes": 48573,
+          "result_sha256": "7f051a5b047194cb431ed54430e6bf25321353ab4f3ef5badaba09567fa0c77f",
+          "raw_stream_bytes": 35828,
+          "answer_chars": 2894,
+          "diff_bytes": 28651,
+          "agy_seconds": 71.66,
+          "agy_tokens": {
+            "input_tokens": 51561,
+            "output_tokens": 17241,
+            "thinking_tokens": 8761,
+            "cache_read_tokens": 170404,
+            "total_tokens": 68802
+          },
+          "passed": 22,
+          "total": 22,
+          "failures": [],
+          "unit_methods": 5,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 2,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "489b4a623951e73656f86974b98df50a65295f8e3079f9c9e42dcb42ffe4584c",
+          "result_bytes": 38716,
+          "result_sha256": "bb72f76770a466d3abf4c0c66b3911bdd690104ebc36c8116abe9cc2e7f1ee29",
+          "raw_stream_bytes": 27605,
+          "answer_chars": 2548,
+          "diff_bytes": 21846,
+          "agy_seconds": 60.4,
+          "agy_tokens": {
+            "input_tokens": 64102,
+            "output_tokens": 29166,
+            "thinking_tokens": 13630,
+            "cache_read_tokens": 368007,
+            "total_tokens": 93268
+          },
+          "passed": 32,
+          "total": 32,
+          "failures": [],
+          "unit_methods": 10,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        },
+        {
+          "stage": 3,
+          "status": "done",
+          "mode": "accept-edits",
+          "profile": "standard",
+          "runtime_modes": [
+            "always-proceed"
+          ],
+          "prompt_sha256": "0146bdea4ea7a5f7bf37a4144af15522f1067aeaee5c2b812622465c6e155883",
+          "result_bytes": 47549,
+          "result_sha256": "6957343790c6dd3f9314e109ce1cd738c59c04d6f77912014d9ecf90b549ff4b",
+          "raw_stream_bytes": 34337,
+          "answer_chars": 3220,
+          "diff_bytes": 31091,
+          "agy_seconds": 62.38,
+          "agy_tokens": {
+            "input_tokens": 83926,
+            "output_tokens": 45342,
+            "thinking_tokens": 19662,
+            "cache_read_tokens": 621061,
+            "total_tokens": 129268
+          },
+          "passed": 51,
+          "total": 51,
+          "failures": [],
+          "unit_methods": 15,
+          "changed_paths": [
+            "README.md",
+            "ledger.py",
+            "report.py",
+            "store.py",
+            "test_ledger.py"
+          ]
+        }
+      ],
+      "passed": 105,
+      "total": 105,
+      "raw_stream_bytes": 97770,
+      "result_bytes": 134838,
+      "diff_bytes": 81588,
+      "answer_chars": 8662,
+      "agy_seconds": 194.44,
+      "unit_methods": 15
+    }
+  ],
+  "summary": {
+    "estimated_standard_credits": {
+      "old_mean": 19.90564,
+      "new_mean": 10.98835,
+      "reduction_pct": 44.8
+    },
+    "uncached_input": {
+      "old_mean": 69382,
+      "new_mean": 33739,
+      "reduction_pct": 51.37
+    },
+    "cached_input_tokens": {
+      "old_mean": 518424,
+      "new_mean": 335505,
+      "reduction_pct": 35.28
+    },
+    "input_tokens": {
+      "old_mean": 587806,
+      "new_mean": 369244,
+      "reduction_pct": 37.18
+    },
+    "output_tokens": {
+      "old_mean": 845,
+      "new_mean": 885.5,
+      "reduction_pct": -4.79
+    },
+    "result_bytes": {
+      "old_mean": 133752.5,
+      "new_mean": 13488.5,
+      "reduction_pct": 89.92
+    },
+    "raw_stream_bytes": {
+      "old_mean": 97059,
+      "new_mean": 107237.5,
+      "reduction_pct": -10.49
+    },
+    "wall_seconds": {
+      "old_mean": 240.505,
+      "new_mean": 231.465,
+      "reduction_pct": 3.76
+    },
+    "agy_seconds": {
+      "old_mean": 181.075,
+      "new_mean": 177.125,
+      "reduction_pct": 2.18
+    },
+    "diff_bytes": {
+      "old_mean": 72306,
+      "new_mean": 68763.5,
+      "reduction_pct": 4.9
+    },
+    "answer_chars": {
+      "old_mean": 8470.5,
+      "new_mean": 8436,
+      "reduction_pct": 0.41
+    },
+    "tool_calls": {
+      "old_mean": 13,
+      "new_mean": 13,
+      "reduction_pct": 0.0
+    }
+  },
+  "paired_reductions_pct": [
+    40.5,
+    48.68
+  ],
+  "design": "Two full live runs per version. Old/new/new/old. Each starts from the same five files in a fresh Codex session with one AGY run and two bound continuations in one AGY conversation. Host inspects, dispatches, waits, reviews three diffs, runs stage checks and issues verdicts. No model replay. Generated code, tool calls and cache hits vary.",
+  "scope": "Build a SQLite usage ledger. Stage 1 imports multiple JSONL sources atomically with global deduplication. Stage 2 groups usage and filters costs. Stage 3 implements optimistic updates and atomic CSV export. Persistent database across checks, same CLI and APIs. Setup, follow-on analysis and AGY quota excluded.",
+  "rate_source": "https://help.openai.com/en/articles/12642688-chatgpt-rate-card-for-plus-pro-and-business",
+  "source_identifiers": {
+    "1.0.0": "9811c51ea5ed036d2be3111a655886dba303819f",
+    "1.0.1": "local preview on c0fe079"
+  },
+  "package_sha256": {
+    "1.0.0": "9182ff76d75784de1f8a6aede484d75747e8447087c190146c88fcf48d1de88e",
+    "1.0.1": "392cf2544cc53887f5670d464c304f1c5693a0ceb145be36c3fd0a8c774d36d6"
+  },
+  "source_hash_note": "SHA-256 of sorted Python json.dumps mapping paths under antigravity_mission_control/ to their SHA-256 digests, including bundled skill files.",
+  "formula": "((input_tokens - cached_input_tokens) * 200 + cached_input_tokens * 10 + output_tokens * 1000) / 1000000. Standard-rate estimate, not account deductions.",
+  "fixture_sha256": {
+    "check.py": "2fb866a138a72e6edde3258de17f2cb4934de92f93b6e372a0b4802e60618375",
+    "cx.txt": "8188e380ad3053881e8bbdf4957fcb214c39e946ce1bb938ecdc225d0b11cb87",
+    "starter/README.md": "b0802144962deafb2b4ca9f129cbb761ca239a82dede9c992cf941b8ae58caff",
+    "starter/ledger.py": "a139c9610423c7879d29f43bf41c355950f5d2d49c90a80cd33bd1775b1cf8f1",
+    "starter/report.py": "9430d73ba5bce4a0525bb7451ec69a02a400eb885a12e5f3182950d852062f5a",
+    "starter/store.py": "63acbad8b73ca6d686ba51a469429a3ff49e3de164e667faa08173a86e612e4f",
+    "starter/test_ledger.py": "3a690eff9244f050d165a7883a06eefa984ebba1c17dee6696c265ccdf262d78"
+  },
+  "notes": "AGY per-stage usage fields are raw provider values and may be cumulative within a conversation. They are excluded from all Codex estimates. An interrupted pilot with a broken test helper was excluded before the 4 complete runs. Each stage includes earlier regression checks.",
+  "paired_ids": [
+    [
+      "01-old",
+      "02-new"
+    ],
+    [
+      "04-old",
+      "03-new"
+    ]
+  ],
+  "runtime": "Standard profile and accept-edits in a temporarily trusted project. Existing AGY toolPermission reported always-proceed. No unrestricted flag.",
+  "offline_validation": "All 12 stage rechecks reproduced the live outcomes. Each of the four final ledgers independently imported, deduplicated and exported the same 4 actual Codex usage records. The version totals were 39,811,280 and 21,976,700 microcredits.",
+  "excluded_pilot": "An initial v1.0.0 trial stopped after its second AGY job due to a test-harness argument count error. Its Codex session has no turn.completed usage. It was excluded and the full comparison restarted from clean inputs."
+}
