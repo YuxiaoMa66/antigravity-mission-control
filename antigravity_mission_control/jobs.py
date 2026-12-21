@@ -464,6 +464,9 @@ def cmd_worker(args: argparse.Namespace) -> int:
             check=False,
         )
         payload = parse_stream_result(proc.stdout)
+        # The raw stream is ~90% of a result and repeats the payload; keep it on disk so wait/result stay small.
+        stream_path = job_result_path(args.job_id).with_name("stream.jsonl")
+        stream_path.write_text(proc.stdout, encoding="utf-8")
         status = "done" if proc.returncode == 0 else "error"
         # Only a successful child may carry the warning label; AGY's own stderr is relayed here.
         if proc.returncode == 0 and ('"status": "done_with_warnings"' in proc.stderr or '"status":"done_with_warnings"' in proc.stderr):
@@ -478,7 +481,7 @@ def cmd_worker(args: argparse.Namespace) -> int:
             "conversation_id": (payload or {}).get("conversation_id"),
             "failure_kind": next(iter(FAILURE_KIND_RE.findall(proc.stderr)[-1:]), None) if status == "error" else None,
             "payload": payload,
-            "stdout": proc.stdout,
+            "stdout_path": str(stream_path),
             "stderr": proc.stderr,
             "evidence_path": job.get("evidence_path"),
             "policy": job.get("policy"),

@@ -172,7 +172,8 @@ class ResultJudgementTests(unittest.TestCase):
         self.assertEqual(waited.returncode, jobstore.JOB_EXIT_CODES["error"], waited.stdout)
         self.assertEqual(result["status"], "error")
         self.assertEqual(result["exit_code"], 7)
-        self.assertIn('"response"', result["stdout"])
+        self.assertNotIn("stdout", result)
+        self.assertIn('"response"', Path(result["stdout_path"]).read_text(encoding="utf-8"))
 
 
 class LifecycleRaceTests(unittest.TestCase):

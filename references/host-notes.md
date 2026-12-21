@@ -17,4 +17,5 @@ Codex and Claude Code follow the same workflow in `SKILL.md`; only these mechani
 ## Codex
 
 - **Roster choice (strict):** present the A/B/C tables in chat and wait for the user's reply.
+- **Long jobs:** start the worker with `agy-mc run --background`, then collect with `agy-mc wait <job-id> --timeout <seconds>s`, sized to fit under the shell tool's timeout; on exit code `2` run the same wait again. Every repeated wait is a new model turn that resends the conversation, so do not poll with short waits or `status` loops.
 - **Discovery:** the skill lives in `${CODEX_HOME:-~/.codex}/skills/antigravity-mission-control`; invoke it as `$antigravity-mission-control`. Restart or refresh Codex after install or update.

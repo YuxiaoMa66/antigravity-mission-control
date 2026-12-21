@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- `wait` and `result` no longer print AGY's raw event stream. A background worker writes it to `stream.jsonl` in the job directory and the result carries `stdout_path`; the answer stays in `payload`. Across 298 local jobs the stream was a median 197 KB of a 216 KB result, and every collect put it into the host's context.
+- Codex host notes say how to wait: one wait sized to the shell timeout, no short polling loops.
+
 ## 1.0.0 - 2026-12-21
 
 - Execution moves to Gemini Helium, listed in AGY 1.5.29 as Hydrogen's successor: A, B scout and implementer, and C try Helium first, then Hydrogen, then Flash. B planning and review keep Neon, Carbon, Argon High.

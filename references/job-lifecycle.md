@@ -22,7 +22,7 @@ The command returns JSON with `job_id`, role, model, workspace, result path, log
 
 ## Collect
 
-Use one wait command per job. The wait command prints the complete result envelope when the worker reaches a terminal state:
+Use one wait command per job. The wait command prints the result envelope when the worker reaches a terminal state. The worker's answer is in `payload`; AGY's raw event stream is not printed but kept at `stdout_path`, so open it only to diagnose a failure:
 
 ```bash
 agy-mc wait <job-id> --timeout 300s
