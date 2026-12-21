@@ -2,7 +2,7 @@
 
 ## Confirmation gate
 
-For a new strict assignment, use read-only scope inspection, model discovery, and `agy-mc workspace --cwd <path>` to draft exactly three complete role/model rosters: A lightweight with role-specific Hydrogen effort, B quality-first with Hydrogen for execution and Neon for planning and review, and C with one Hydrogen High model for every AGY role. Flash is the fallback for the Hydrogen routes. Include AGY and host-agent roles when useful. Present the executor, exact model, responsibility, and access for every role in each option, then wait for the user to select or revise one. The access cell must name both filesystem scope and execution profile. Standard permission handling is the default; unrestricted execution requires a concrete need and separate explicit confirmation. If the workspace is untrusted, disclose the exact trust mutation and request separate approval.
+For a new strict assignment, use read-only scope inspection, model discovery, and `agy-mc workspace --cwd <path>` to draft exactly three complete role/model rosters: A lightweight with role-specific Helium effort, B quality-first with Helium for execution and Neon for planning and review, and C with one Helium High model for every AGY role. Hydrogen, then Flash, is the fallback for the Helium routes. Include AGY and host-agent roles when useful. Present the executor, exact model, responsibility, and access for every role in each option, then wait for the user to select or revise one. The access cell must name both filesystem scope and execution profile. Standard permission handling is the default; unrestricted execution requires a concrete need and separate explicit confirmation. If the workspace is untrusted, disclose the exact trust mutation and request separate approval.
 
 Approval is roster-specific. A replacement model, added role, executor change, broader write scope, or execution-profile change requires reconfirmation of the affected entry. After approval, create a short-lived `agy-mc approve` manifest and pin every AGY run to the approved slug. Roster approval alone never authorizes `--dangerously-skip-permissions`; an unrestricted manifest requires both `--permission-profile unrestricted` and the separate `--unrestricted-confirmed` assertion.
 
@@ -15,17 +15,17 @@ Objective: <one sentence>
 Catalog: <agy-mc models check time and model count>
 
 ### A: Lightweight
-Intent: smallest adequate team and Hydrogen at role-appropriate intensity, with Flash fallback
+Intent: smallest adequate team and Helium at role-appropriate intensity, with Hydrogen and Flash fallback
 | Role | Executor | Exact model | Responsibility | Filesystem scope | Execution profile |
 | ...  | ...      | ...         | ...            | ...              | plan|accept-edits |
 Tradeoff: <specific cost, latency and review-independence effect>
 
 ### B: Quality-first
-Intent: strongest suitable planning and review, with Hydrogen High first and Flash as fallback for implementation
+Intent: strongest suitable planning and review, with Helium High first and Hydrogen and Flash as fallback for implementation
 <same table and tradeoff fields>
 
 ### C: Quality-first Gemini High
-Intent: keep B's quality objective and use the newest exact Hydrogen High slug for every AGY call, with Flash High fallback
+Intent: keep B's quality objective and use the exact Helium High slug for every AGY call, with Hydrogen High and Flash High fallback
 <same table and tradeoff fields>
 
 Reply with A, B or C, or name the entries you want changed. No worker has been dispatched.

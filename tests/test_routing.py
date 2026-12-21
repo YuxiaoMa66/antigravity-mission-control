@@ -72,6 +72,29 @@ class RoutingTests(unittest.TestCase):
         no_execution = [m for m in models if not any(s in m["id"] for s in ("hydrogen", "flash"))]
         self.assertEqual(routing.select_model("implementer", no_execution, strategy="A"), "gemini-4-neon-high")
 
+    def test_agy_1_5_29_helium_leads_execution_not_planning(self):
+        slugs = [f"gemini-{series}-{effort}" for series in ("helium", "4-hydrogen", "4-neon")
+                 for effort in ("low", "medium", "high", "xhigh")]
+        slugs += ["gemini-4-carbon-low", "gemini-4-carbon-medium", "gemini-4-carbon-high",
+                  "gemini-pro-orchestrator-neon", "gemini-pro-orchestrator",
+                  "claude-opus-5-5-high", "claude-sonnet-5-5-high"]
+        models = [{"id": s} for s in slugs]
+        expected = {
+            "A": ("gemini-helium-low", *("gemini-helium-medium",) * 3),
+            "B": ("gemini-helium-high", "gemini-4-neon-high", "gemini-helium-high", "gemini-4-neon-high"),
+            "C": ("gemini-helium-high",) * 4,
+        }
+        for catalog in (models, models[::-1]):
+            for strategy, picks in expected.items():
+                for role, slug in zip(routing.ROLES, picks):
+                    with self.subTest(strategy=strategy, role=role):
+                        self.assertEqual(routing.select_model(role, catalog, strategy=strategy), slug)
+        no_helium = [m for m in models if "helium" not in m["id"]]
+        self.assertEqual(routing.select_model("implementer", no_helium, strategy="C"), "gemini-4-hydrogen-high")
+        # Helium is an execution series: it must not stand in for Neon or Carbon in planning.
+        execution_and_claude = [m for m in models if not any(s in m["id"] for s in ("neon", "carbon", "orchestrator"))]
+        self.assertEqual(routing.select_model("planner", execution_and_claude, strategy="B"), "claude-opus-5-5-high")
+
     def test_c_routes_every_role_to_latest_flash_high(self):
         models = MODELS + [{"id": "gemini-3.9-flash-high"}, {"id": "gemini-3.10-flash-high"}]
         for role in routing.ROLES:
@@ -140,7 +163,7 @@ class RoutingTests(unittest.TestCase):
                     self.assertEqual(routing.select_model(role, excluded + [MODELS[-1]], strategy=strategy), MODELS[-1]["id"])
 
     def test_c_rejects_missing_high_and_family_exclusion(self):
-        with self.assertRaisesRegex(RuntimeError, "no Gemini Hydrogen High or Flash High"):
+        with self.assertRaisesRegex(RuntimeError, "no Gemini Helium, Hydrogen or Flash High"):
             routing.select_model("reviewer", [MODELS[0]], strategy="C")
         with self.assertRaisesRegex(RuntimeError, "does not support --avoid-family"):
             routing.select_model("reviewer", MODELS, avoid_family="gemini", strategy="C")

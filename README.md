@@ -85,11 +85,11 @@ Mission Control discovers the current AGY model catalog before proposing a roste
 
 | Strategy | Team design | Best fit | Tradeoff |
 |---|---|---|---|
-| A: Lightweight | Prefers role-appropriate Hydrogen effort with Flash fallback. | Routine development, bounded changes and quota-aware work | Lower cost and latency, with fewer independent model passes |
-| B: Quality-first | Prefers Neon High, then Carbon High, for planning and review; Claude Opus only on request. Prefers Hydrogen High for scouting and implementation. | Ambiguous design, large changes, security-sensitive work and costly mistakes | More quota and time in exchange for deeper planning and independent checking |
-| C: Quality-first Gemini High | Uses the newest Hydrogen High for every AGY role, with Flash High fallback. | Quality-focused Gemini work with consistent, fast routing | Review diversity comes from separate conversations and host verification because all AGY calls share one model family |
+| A: Lightweight | Prefers role-appropriate Helium effort with Hydrogen and Flash fallback. | Routine development, bounded changes and quota-aware work | Lower cost and latency, with fewer independent model passes |
+| B: Quality-first | Prefers Neon High, then Carbon High, for planning and review; Claude Opus only on request. Prefers Helium High for scouting and implementation. | Ambiguous design, large changes, security-sensitive work and costly mistakes | More quota and time in exchange for deeper planning and independent checking |
+| C: Quality-first Gemini High | Uses Helium High for every AGY role, with Hydrogen High and Flash High fallback. | Quality-focused Gemini work with consistent, fast routing | Review diversity comes from separate conversations and host verification because all AGY calls share one model family |
 
-These strategies are routing rules, not permanent model lists or benchmark rankings. Mission Control reads `agy-mc models` at run time and pins the exact slug you approve. A and B may propose Hydrogen or Flash Medium or Low for lower-intensity work; actual approval still requires the separate non-High Gemini confirmation. C always uses High. A changed model, role, write scope or permission profile requires confirmation again.
+These strategies are routing rules, not permanent model lists or benchmark rankings. Mission Control reads `agy-mc models` at run time and pins the exact slug you approve. A and B may propose Helium, Hydrogen or Flash Medium or Low for lower-intensity work; actual approval still requires the separate non-High Gemini confirmation. C always uses High. A changed model, role, write scope or permission profile requires confirmation again.
 
 The installed Skill uses the same field order shown in the roster selection and change-confirmation images above. A roster proposal ends with an explicit A/B/C choice. A modification pauses the affected entry and shows the approved value, proposed value, reason, scope impact and review-independence impact before asking again.
 

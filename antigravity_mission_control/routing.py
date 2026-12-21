@@ -9,15 +9,19 @@ import re
 from .common import AGY_BIN, command_data, run_capture
 
 
+EXECUTION_SERIES = ("helium", "hydrogen", "flash")
+
+
 def execution_models(*efforts: str) -> list[str]:
+    # The version is optional: AGY 1.5.29 lists Helium as gemini-helium-high.
     return [
-        rf"^gemini-\d+(?:[.-]\d+)*-{series}-{effort}$"
-        for series in ("hydrogen", "flash")
+        rf"^gemini-(?:\d+(?:[.-]\d+)*-)?{series}-{effort}$"
+        for series in EXECUTION_SERIES
         for effort in efforts
     ]
 
 
-GEMINI_HIGH = r"^gemini-(?!.*-(?:flash|hydrogen)-).*-high$"
+GEMINI_HIGH = rf"^gemini-(?!(?:.*-)?(?:{'|'.join(EXECUTION_SERIES)})-).*-high$"
 # Planning/review Gemini order; the catch-all keeps an unreviewed series behind the named ones.
 GEMINI_DEEP = [
     *(rf"^gemini-\d+(?:[.-]\d+)*-{series}-high$" for series in ("neon", "carbon", "argon")),
@@ -119,7 +123,7 @@ def select_model(role: str, models: list[dict[str, str]], avoid_family: str | No
         if matches:
             return max(matches, key=lambda slug: (version_key(slug), slug))
     if strategy == "C":
-        raise RuntimeError("Strategy C is unavailable: no Gemini Hydrogen High or Flash High model is currently available")
+        raise RuntimeError("Strategy C is unavailable: no Gemini Helium, Hydrogen or Flash High model is currently available")
     if candidates:
         return candidates[0]["id"]
     raise RuntimeError("No AGY models are available")
