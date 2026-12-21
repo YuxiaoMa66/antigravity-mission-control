@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 - 2026-12-21
+
+- Execution moves to Gemini Helium, listed in AGY 1.5.29 as Hydrogen's successor: A, B scout and implementer, and C try Helium first, then Hydrogen, then Flash. B planning and review keep Neon, Carbon, Argon High.
+- Execution routes accept slugs without a version number (`gemini-helium-high`); the Gemini High catch-all leaves Helium out of planning and review.
+- Verified on 2026-12-21: `scripts/real_agy_check.py` from the release commit against AGY 1.5.29 with `gemini-helium-high`: one full run, 19/19.
+
 ## 0.9.2 - 2026-12-07
 
 - Independent review stays on Gemini by default (separate conversation, different series under B); `--avoid-family` only on request or for high-stakes final acceptance. On 0.9.1 every review went to Claude, and one day of use emptied the Claude and GPT 5h quota window.

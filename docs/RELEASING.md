@@ -4,8 +4,8 @@
 
 Mission Control keeps one coordinated release version across its ecosystems:
 
-- Python and Git tag: `0.9.2` / `v0.9.2`
-- npm SemVer: `0.9.2`
+- Python and Git tag: `1.0.0` / `v1.0.0`
+- npm SemVer: `1.0.0`
 
 Both identify the same release. Update `__version__`, `pyproject.toml`, `package.json`, npm bootstrap constants, changelog and bilingual release notes together. Keep historical release notes and assets immutable.
 
@@ -38,7 +38,7 @@ It covers the offline guards (doctor, unavailable model, non-high Gemini, approv
 ## Publication order
 
 1. Push the reviewed `main` commit to GitHub.
-2. Create tag `v0.9.2` at that exact commit.
+2. Create tag `v1.0.0` at that exact commit.
 3. Create a GitHub Release from the bilingual notes.
 4. Verify Git installation from the tag in an isolated environment.
 5. Run `npm publish --tag latest --access public`.

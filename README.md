@@ -11,9 +11,9 @@
 
 Policy-aware orchestration for the Antigravity CLI (`agy`): route work to exact models, bind approvals to the task, serialize editing workers, verify cancellation, and watch live quota. Your coding agent (Codex or Claude Code) remains responsible for acceptance.
 
-<p align="center"><img src="assets/release-v0.9.2.svg" width="920" alt="Antigravity Mission Control v0.9.2 operational control board"></p>
+<p align="center"><img src="assets/release-v1.0.0.svg" width="920" alt="Antigravity Mission Control v1.0.0 operational control board"></p>
 
-> **v0.9.2** keeps independent review on Gemini and proposes Claude only on request and when its quota allows. Claude and GPT share a much smaller AGY quota than Gemini. See the [release notes](docs/releases/v0.9.2.md).
+> **v1.0.0** runs scouting and implementation on Gemini Helium, Hydrogen's successor, with Hydrogen as fallback. B planning and review stay on Neon. See the [release notes](docs/releases/v1.0.0.md).
 >
 > Independent community project; not affiliated with Google or Antigravity.
 
@@ -26,7 +26,7 @@ Open and read https://github.com/YuxiaoMa66/antigravity-mission-control before m
 
 1. Check whether `agy` is installed and signed in.
 2. Show me the exact commands and target paths, then wait for my confirmation.
-3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@0.9.2` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
+3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@1.0.0` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
 4. Run `agy-mc doctor` and report the installed versions and paths.
 5. Before delegating project work, show me the A/B/C roster choices with exact available model slugs and wait for my selection.
 
@@ -122,7 +122,7 @@ npx antigravity-mission-control@latest status
 Direct Python installation is also supported:
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v0.9.2"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
 agy-mc skill install --host auto
 agy-mc doctor
 ```

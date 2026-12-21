@@ -11,9 +11,9 @@
 
 面向 Antigravity CLI（`agy`）的策略化任务控制层：将工作路由到精确模型，把批准绑定到具体任务，串行保护编辑 worker，确认取消结果并实时查看额度；最终验收始终由你的 coding agent（Codex 或 Claude Code）负责。
 
-<p align="center"><img src="assets/release-v0.9.2.svg" width="920" alt="Antigravity Mission Control v0.9.2 操作控制板"></p>
+<p align="center"><img src="assets/release-v1.0.0.svg" width="920" alt="Antigravity Mission Control v1.0.0 操作控制板"></p>
 
-> **v0.9.2 正式版**：独立审核默认留在 Gemini，Claude 只在用户要求且额度允许时才会被提议。Claude 与 GPT 共用的 AGY 额度远小于 Gemini。详见[版本说明](docs/releases/v0.9.2.zh-CN.md)。
+> **v1.0.0 正式版**：侦察和实现改用 Hydrogen 的继任者 Gemini Helium，Hydrogen 作为回退。B 的规划和审核仍使用 Neon。详见[版本说明](docs/releases/v1.0.0.zh-CN.md)。
 >
 > 本项目为独立社区项目，与 Google 或 Antigravity 无官方隶属关系。
 
@@ -26,7 +26,7 @@
 
 1. 检查 `agy` 是否已经安装并完成登录。
 2. 向我展示将执行的精确命令和目标路径，等我确认后再继续。
-3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@0.9.2`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
+3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@1.0.0`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
 4. 运行 `agy-mc doctor`，然后报告安装版本和路径。
 5. 开始委派项目任务前，使用当前可用的精确模型 slug 向我展示 A/B/C 三套阵容，等我选择后再执行。
 
@@ -122,7 +122,7 @@ npx antigravity-mission-control@latest status --lang zh
 也支持直接使用 Python：
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v0.9.2"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
 agy-mc skill install --lang zh
 agy-mc doctor
 ```
