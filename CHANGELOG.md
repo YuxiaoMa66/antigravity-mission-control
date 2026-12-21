@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- `wait` and `result` no longer print AGY's raw event stream. A background worker writes it to `stream.jsonl` in the job directory and the result carries `stdout_path`; the answer stays in `payload`. Across 298 local jobs the stream was a median 197 KB of a 216 KB result, and every collect put it into the host's context.
+- Collecting a worker's answer no longer puts AGY's raw event stream into the host's context. Across 280 local jobs the stream was a median 179 KB, almost all of it text-delta and tool-output events.
+  - `run` prints a short stream: init and result when the turn answered, otherwise one merged line per step with tool output reduced to its length. Median output drops to 12 KB; the parsed result was identical on all 280 jobs.
+  - The full stream is saved as `stream.jsonl` in the run's evidence directory.
+  - `wait` and `result` no longer print a `stdout` field; the result carries `stdout_path` to that file, and the answer stays in `payload`.
 - Codex host notes say how to wait: one wait sized to the shell timeout, no short polling loops.
 
 ## 1.0.0 - 2026-12-21

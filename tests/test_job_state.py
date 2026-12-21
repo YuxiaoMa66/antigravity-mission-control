@@ -117,6 +117,31 @@ class ResultJudgementTests(unittest.TestCase):
                          {"step": "run_command", "state": "ACTIVE", "parameters": {"CommandLine": "git diff"}})
         self.assertIsNone(jobs.last_open_step(stream.split("\n")[0]))
 
+    def test_compact_stream_joins_steps_and_drops_tool_output(self):
+        events = [
+            {"event": "init", "conversation_id": "c"},
+            {"event": "step_update", "step_update": {"step_index": 1, "state": "ACTIVE", "step_type": "tool",
+                                                     "tool_info": {"parameters": {"Path": "a.md"}}}},
+            {"event": "step_update", "step_update": {"step_index": 2, "state": "ACTIVE", "text_delta": "par"}},
+            {"event": "step_update", "step_update": {"step_index": 1, "state": "DONE", "step_type": "tool",
+                                                     "tool_info": {"output": "x" * 5000}}},
+            {"event": "step_update", "step_update": {"step_index": 2, "state": "ACTIVE", "text_delta": "tial"}},
+            {"event": "result", "result": {"status": "ERROR", "response": ""}},
+        ]
+        raw = "\n".join(json.dumps(e) for e in events)
+        lean = jobs.compact_stream(raw)
+        steps = [json.loads(line)["step_update"] for line in lean.splitlines() if "step_update" in line]
+        self.assertEqual(steps[0], {"step_index": 1, "state": "DONE", "step_type": "tool",
+                                    "tool_info": {"parameters": {"Path": "a.md"}, "output_chars": 5000}})
+        self.assertEqual(steps[1]["text_delta"], "partial")
+        self.assertEqual(jobs.parse_stream_result(lean), jobs.parse_stream_result(raw))
+        answered = "\n".join(json.dumps(e) for e in events[:2] + [
+            {"event": "step_update", "step_update": {"step_index": 3, "state": "DONE",
+                                                     "step_type": "agent_response", "text_delta": "ok"}},
+            {"event": "result", "result": {"status": "SUCCESS", "response": "ok"}}])
+        self.assertNotIn("step_update", jobs.compact_stream(answered))
+        self.assertEqual(jobs.last_open_step(lean), jobs.last_open_step(raw))
+
     def test_success_without_a_response_is_a_warning(self):
         run = self.run_plan(FAKE_AGY_RESPONSE="")
         self.assertEqual(run.returncode, 0, run.stderr)

@@ -224,6 +224,47 @@ def parse_stream_result(stdout: str) -> dict | None:
     return final
 
 
+def compact_stream(stdout: str) -> str:
+    """The stream for the host: no steps when the turn answered; otherwise one line per step, tool output as a length.
+
+    AGY sends hundreds of text-delta and tool-output events per turn, about 95% of the stream; the full
+    stream stays in the run's evidence directory.
+    """
+    lines: list = []
+    steps: dict = {}
+    for line in stdout.splitlines():
+        try:
+            event = json.loads(line)
+        except json.JSONDecodeError:
+            lines.append(line)
+            continue
+        step = event.get("step_update") if isinstance(event, dict) else None
+        if not isinstance(step, dict):
+            lines.append(event)
+            continue
+        key = (step.get("conversation_id"), step.get("step_index"))
+        if key not in steps:
+            steps[key] = {**event, "step_update": {}}
+            lines.append(steps[key])
+        merged = steps[key]["step_update"]
+        text = (merged.get("text_delta") or "") + (step.get("text_delta") or "")
+        info = {**(merged.get("tool_info") or {}),
+                **(step["tool_info"] if isinstance(step.get("tool_info"), dict) else {})}
+        merged.update(step)
+        if info:
+            merged["tool_info"] = info
+        if text:
+            merged["text_delta"] = text
+        if "output" in info:
+            output = info["output"]
+            merged["tool_info"] = {**{k: v for k, v in info.items() if k != "output"},
+                                   "output_chars": len(output) if isinstance(output, str) else None}
+    if (parse_stream_result(stdout) or {}).get("response"):
+        # A turn that answered needs no step log: the host checks the workspace, and the steps stay on disk.
+        lines = [line for line in lines if not (isinstance(line, dict) and "step_update" in line)]
+    return "".join((line if isinstance(line, str) else json.dumps(line, ensure_ascii=False)) + "\n" for line in lines)
+
+
 def parses_as_json(text: str) -> bool:
     try:
         json.loads(text)
@@ -321,7 +362,7 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
         "correction_round": prepared.get("correction_round"),
     })
     try:
-        code = execute_foreground(args, dispatched)
+        code = execute_foreground(args, dispatched, directory / "stream.jsonl")
     finally:
         after = workspace_snapshot(prepared["cwd"])
         atomic_write_json(directory / "after.json", after)
@@ -353,8 +394,15 @@ def invoke_agy(args: argparse.Namespace, prepared: dict, prompt_text: str,
         return proc, diagnostic_excerpt(proc.stderr, diagnostic_log)
 
 
-def execute_foreground(args: argparse.Namespace, prepared: dict) -> int:
-    proc, diagnostics = invoke_agy(args, prepared, prepared["prompt_text"])
+def execute_foreground(args: argparse.Namespace, prepared: dict, stream_path: Path) -> int:
+    def turn(*turn_args):
+        proc, diagnostics = invoke_agy(args, prepared, *turn_args)
+        if proc is not None and proc.stdout:
+            with open(stream_path, "a", encoding="utf-8", opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
+                stream.write(proc.stdout if proc.stdout.endswith("\n") else proc.stdout + "\n")
+        return proc, diagnostics
+
+    proc, diagnostics = turn(prepared["prompt_text"])
     if proc is None:
         emit_diagnostics(diagnostics)
         return 124
@@ -368,12 +416,12 @@ def execute_foreground(args: argparse.Namespace, prepared: dict) -> int:
             print(proc.stderr, file=sys.stderr, end="" if proc.stderr.endswith("\n") else "\n")
         emit_diagnostics(diagnostics)
         if proc.stdout.strip():
-            print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n")
+            print(compact_stream(proc.stdout), end="")
         wrap_up = kind != "network_retryable"
         print(json.dumps({"status": "recovering", "failure_kind": kind, "progress": turn_progress(proc.stdout or ""),
                           "action": "no-tools wrap-up turn" if wrap_up else "resume turn"}), file=sys.stderr)
-        proc, diagnostics = invoke_agy(args, prepared, WRAPUP_PROMPT if wrap_up else RESUME_PROMPT, conversation,
-                                       WRAPUP_TIMEOUT_SECONDS if wrap_up else None)
+        proc, diagnostics = turn(WRAPUP_PROMPT if wrap_up else RESUME_PROMPT, conversation,
+                                 WRAPUP_TIMEOUT_SECONDS if wrap_up else None)
         if proc is None:
             emit_diagnostics(diagnostics)
             return 124
@@ -385,7 +433,7 @@ def execute_foreground(args: argparse.Namespace, prepared: dict) -> int:
     if not proc.stdout.strip():
         print(json.dumps({"status": "ERROR", "error": "agy returned empty stdout"}), file=sys.stderr)
         return proc.returncode or 1
-    print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n")
+    print(compact_stream(proc.stdout), end="")
     try:
         payload = parse_stream_result(proc.stdout)
         if payload is None:
@@ -464,9 +512,6 @@ def cmd_worker(args: argparse.Namespace) -> int:
             check=False,
         )
         payload = parse_stream_result(proc.stdout)
-        # The raw stream is ~90% of a result and repeats the payload; keep it on disk so wait/result stay small.
-        stream_path = job_result_path(args.job_id).with_name("stream.jsonl")
-        stream_path.write_text(proc.stdout, encoding="utf-8")
         status = "done" if proc.returncode == 0 else "error"
         # Only a successful child may carry the warning label; AGY's own stderr is relayed here.
         if proc.returncode == 0 and ('"status": "done_with_warnings"' in proc.stderr or '"status":"done_with_warnings"' in proc.stderr):
@@ -481,7 +526,8 @@ def cmd_worker(args: argparse.Namespace) -> int:
             "conversation_id": (payload or {}).get("conversation_id"),
             "failure_kind": next(iter(FAILURE_KIND_RE.findall(proc.stderr)[-1:]), None) if status == "error" else None,
             "payload": payload,
-            "stdout_path": str(stream_path),
+            # The answer is in payload; the full AGY stream stays on disk so wait/result stay small.
+            "stdout_path": str(Path(job["evidence_path"]) / "stream.jsonl") if job.get("evidence_path") else None,
             "stderr": proc.stderr,
             "evidence_path": job.get("evidence_path"),
             "policy": job.get("policy"),
