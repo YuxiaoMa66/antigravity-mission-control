@@ -92,7 +92,7 @@ Skill 会移动到对应宿主的备份目录；托管 Python 环境会在原位
 ## 直接使用 Python
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.1.0"
 agy-mc skill install --lang zh
 ```
 

@@ -1,0 +1,231 @@
+{
+  "date": "2026-12-27",
+  "scope": "One three-stage task (SQLite usage ledger, five-file starter). Same task, prompts, starter files and independent checks for both hosts. Order per host: standard, lean, lean, standard; hosts alternated; one run at a time.",
+  "reasoning": "medium",
+  "hosts": {
+    "claude": "Claude Code, Opus 5.6",
+    "codex": "Codex CLI 0.180.0, gpt-6.3-astra, workspace-write sandbox"
+  },
+  "agy_model": "gemini-helium-high",
+  "arms": {
+    "standard": "v1.0.1 plus the 1.1.0 fix for false crash reports under a sandbox",
+    "lean": "v1.1.0 lean host mode"
+  },
+  "cost_metric": {
+    "claude": "US dollars, Claude Code's list-price estimate",
+    "codex": "credits = (uncached_input*200 + cached_input*10 + output*1000)/1000000"
+  },
+  "limits": "Two runs per arm. Estimates, not subscription deductions; AGY usage is listed separately. The lean rules were tuned on this same task. claude-04-base was unusually expensive; against claude-01-base alone, lean saves 23.9%.",
+  "runs": [
+    {
+      "run": "claude-01-base",
+      "host": "claude",
+      "arm": "standard",
+      "cost": 0.9076,
+      "uncached_input": 62968,
+      "cached_input": 468446,
+      "output": 15496,
+      "wall_seconds": 432.8,
+      "agy_input_output_tokens": 375415,
+      "reviewer_jobs": 0,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "claude-02-lean",
+      "host": "claude",
+      "arm": "lean",
+      "cost": 0.6225,
+      "uncached_input": 44757,
+      "cached_input": 384099,
+      "output": 9372,
+      "wall_seconds": 602.7,
+      "agy_input_output_tokens": 567641,
+      "reviewer_jobs": 2,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "claude-03-lean",
+      "host": "claude",
+      "arm": "lean",
+      "cost": 0.7585,
+      "uncached_input": 51176,
+      "cached_input": 763964,
+      "output": 9807,
+      "wall_seconds": 554.9,
+      "agy_input_output_tokens": 649361,
+      "reviewer_jobs": 2,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "claude-04-base",
+      "host": "claude",
+      "arm": "standard",
+      "cost": 1.286,
+      "uncached_input": 84964,
+      "cached_input": 940327,
+      "output": 20900,
+      "wall_seconds": 1138.2,
+      "agy_input_output_tokens": 877900,
+      "reviewer_jobs": 0,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "codex-01-base",
+      "host": "codex",
+      "arm": "standard",
+      "cost": 25.592,
+      "uncached_input": 40754,
+      "cached_input": 1176979,
+      "output": 5671,
+      "wall_seconds": 515.3,
+      "agy_input_output_tokens": 820774,
+      "reviewer_jobs": 0,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "codex-02-lean",
+      "host": "codex",
+      "arm": "lean",
+      "cost": 16.913,
+      "uncached_input": 27379,
+      "cached_input": 722775,
+      "output": 4209,
+      "wall_seconds": 610.2,
+      "agy_input_output_tokens": 838034,
+      "reviewer_jobs": 2,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "codex-03-lean",
+      "host": "codex",
+      "arm": "lean",
+      "cost": 16.373,
+      "uncached_input": 27338,
+      "cached_input": 673509,
+      "output": 4170,
+      "wall_seconds": 554.7,
+      "agy_input_output_tokens": 766230,
+      "reviewer_jobs": 2,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    },
+    {
+      "run": "codex-04-base",
+      "host": "codex",
+      "arm": "standard",
+      "cost": 27.913,
+      "uncached_input": 40118,
+      "cached_input": 1310816,
+      "output": 6781,
+      "wall_seconds": 517.2,
+      "agy_input_output_tokens": 707438,
+      "reviewer_jobs": 0,
+      "checks_passed": [
+        22,
+        32,
+        51
+      ]
+    }
+  ],
+  "summary": {
+    "claude": {
+      "cost": {
+        "standard": 1.097,
+        "lean": 0.691,
+        "change_pct": -37.0
+      },
+      "uncached": {
+        "standard": 73966.0,
+        "lean": 47966.5,
+        "change_pct": -35.2
+      },
+      "cached": {
+        "standard": 704386.5,
+        "lean": 574031.5,
+        "change_pct": -18.5
+      },
+      "output": {
+        "standard": 18198.0,
+        "lean": 9589.5,
+        "change_pct": -47.3
+      },
+      "wall_seconds": {
+        "standard": 785.5,
+        "lean": 578.8,
+        "change_pct": -26.3
+      },
+      "agy_tokens": {
+        "standard": 626657.5,
+        "lean": 608501.0,
+        "change_pct": -2.9
+      },
+      "each_lean_vs_standard_mean_pct": [
+        -43.3,
+        -30.9
+      ]
+    },
+    "codex": {
+      "cost": {
+        "standard": 26.752,
+        "lean": 16.643,
+        "change_pct": -37.8
+      },
+      "uncached": {
+        "standard": 40436.0,
+        "lean": 27358.5,
+        "change_pct": -32.3
+      },
+      "cached": {
+        "standard": 1243897.5,
+        "lean": 698142.0,
+        "change_pct": -43.9
+      },
+      "output": {
+        "standard": 6226.0,
+        "lean": 4189.5,
+        "change_pct": -32.7
+      },
+      "wall_seconds": {
+        "standard": 516.25,
+        "lean": 582.45,
+        "change_pct": 12.8
+      },
+      "agy_tokens": {
+        "standard": 764106.0,
+        "lean": 802132.0,
+        "change_pct": 5.0
+      },
+      "each_lean_vs_standard_mean_pct": [
+        -36.8,
+        -38.8
+      ]
+    }
+  }
+}

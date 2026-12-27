@@ -78,11 +78,17 @@ Handing work to AGY only saves host quota if collecting the result is cheap. Sin
 | Estimated Codex credits, one-stage task | 6.53 | 4.18 (−36%) |
 | Estimated Codex credits, three-stage task | 19.91 | 10.99 (−45%) |
 
+<p align="center"><img src="assets/charts/v1.0.1-lean-results.svg" width="920" alt="Host credits: 14.3 for Codex alone, 19.9 with v1.0.0, 11.0 with v1.0.1; result size 47.3 KB in v1.0.0, 4.7 KB in v1.0.1"></p>
+
 On the same three-stage task, Codex working alone averaged 14.29 credits, so delegating through v1.0.1 used 23% fewer Codex credits and took about 50 seconds longer. These are small samples estimated at OpenAI Standard rates; they exclude Gemini usage and do not show actual subscription deductions. Details: [release notes](docs/releases/v1.0.1.md) and [measurements](docs/benchmarks/).
 
 ### Lean host mode
 
-Lean mode is optional; standard is the default. Your agent asks which one to use when it presents a new roster, or you can ask for "lean mode" directly when its own quota matters most. AGY then explores and plans as well as implements, the host waits in one blocking call, and each job returns a review card: changed files, edits outside the approved scope, and the test commands AGY recorded with their exit codes. An independent AGY reviewer writes and runs its own tests. The host reads the riskiest diff and reruns one or two decisive checks. Roster choice, signed approvals and the editing lock stay the same. In a small live test (three-stage task, five-file project, medium effort, two runs per arm on each host), lean mode used 37.0% less estimated host cost with Claude Code (Opus 5.6) and 37.8% less with Codex (`gpt-6.3-astra`) than the v1.0.1 default flow; single runs ranged from 30.9% to 43.3%. One expensive default run raised the Claude figure; against the cheaper default run it was 23.9%. AGY token use stayed within about 5%, and Codex runs took 13% longer. The rules were tuned on this same task, and the project was too small to show the effect of delegated exploration.
+Lean mode is optional; standard is the default. Your agent asks which one to use when it presents a new roster, or you can ask for "lean mode" directly when its own quota matters most. AGY then explores and plans as well as implements, the host waits in one blocking call, and each job returns a review card: changed files, edits outside the approved scope, and the test commands AGY recorded with their exit codes. An independent AGY reviewer writes and runs its own tests. The host reads the riskiest diff and reruns one or two decisive checks. Roster choice, signed approvals and the editing lock stay the same.
+
+<p align="center"><img src="assets/charts/v1.1.0-lean-mode.svg" width="920" alt="Estimated host cost: Claude Code $1.10 standard, $0.69 lean; Codex 26.8 credits standard, 16.6 lean"></p>
+
+In a small live test (three-stage task, five-file project, medium effort, two runs per arm on each host), lean mode used 37.0% less estimated host cost with Claude Code (Opus 5.6) and 37.8% less with Codex (`gpt-6.3-astra`) than the v1.0.1 default flow; single runs ranged from 30.9% to 43.3%. One expensive default run raised the Claude figure; against the cheaper default run it was 23.9%. AGY token use stayed within about 5%, and Codex runs took 13% longer. The rules were tuned on this same task, and the project was too small to show the effect of delegated exploration. [Measurements](docs/benchmarks/v1.1.0.json).
 
 ### The control loop keeps the work on course
 

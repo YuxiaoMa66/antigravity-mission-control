@@ -92,7 +92,7 @@ The Skill is moved to the host's backup directory. The managed Python environmen
 ## Direct Python installation
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.0"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.1.0"
 agy-mc skill install
 ```
 
