@@ -114,8 +114,9 @@ class ReleaseIntegrityTests(unittest.TestCase):
         result = subprocess.run([sys.executable, str(ROOT / "scripts" / "render_benchmark_charts.py"), "--check"],
                                 cwd=ROOT, text=True, capture_output=True, check=False)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("assets/charts/v1.1.0-lean-mode.svg", (ROOT / "README.md").read_text(encoding="utf-8"))
-        self.assertIn("assets/charts/v1.1.0-lean-mode.zh-CN.svg", (ROOT / "README.zh-CN.md").read_text(encoding="utf-8"))
+        for chart in ("v1.1.0-lean-mode", "v1.0.1-lean-results"):
+            self.assertIn(f"assets/charts/{chart}.svg", (ROOT / "README.md").read_text(encoding="utf-8"))
+            self.assertIn(f"assets/charts/{chart}.zh-CN.svg", (ROOT / "README.zh-CN.md").read_text(encoding="utf-8"))
 
     def test_bilingual_readmes_show_every_interface_asset(self):
         assets = sorted(path.name for path in (ROOT / "assets" / "interfaces").glob("*.svg"))

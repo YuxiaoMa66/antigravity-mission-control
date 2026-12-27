@@ -78,7 +78,9 @@ Handing work to AGY only saves host quota if collecting the result is cheap. Sin
 | Estimated Codex credits, one-stage task | 6.53 | 4.18 (−36%) |
 | Estimated Codex credits, three-stage task | 19.91 | 10.99 (−45%) |
 
-On the same three-stage task, Codex working alone averaged 14.29 credits, so delegating through v1.0.1 used 23% fewer Codex credits and took about 50 seconds longer. These are small samples estimated at OpenAI Standard rates; they exclude Gemini usage and do not show actual subscription deductions. Details: [release notes](docs/releases/v1.0.1.md) and [measurements](docs/benchmarks/).
+<p align="center"><img src="assets/charts/v1.0.1-lean-results.svg" width="920" alt="Host credits: 19.9 with v1.0.0, 11.0 with v1.0.1; result size 47.3 KB in v1.0.0, 4.7 KB in v1.0.1"></p>
+
+These are small samples estimated at OpenAI Standard rates; they exclude Gemini usage and do not show actual subscription deductions. Details: [release notes](docs/releases/v1.0.1.md) and [measurements](docs/benchmarks/).
 
 ### Lean host mode
 
