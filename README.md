@@ -11,9 +11,9 @@
 
 Policy-aware orchestration for the Antigravity CLI (`agy`): route work to exact models, bind approvals to the task, serialize editing workers, verify cancellation, and watch live quota. Your coding agent (Codex or Claude Code) remains responsible for acceptance.
 
-<p align="center"><img src="assets/release-v1.0.1.svg" width="920" alt="Antigravity Mission Control v1.0.1 operational control board"></p>
+<p align="center"><img src="assets/release-v1.1.0.svg" width="920" alt="Antigravity Mission Control v1.1.0 operational control board"></p>
 
-> **v1.0.1** cuts what a collected job returns to the host by about 90%: one copy of the answer, with the full stream and logs kept on disk. `wait` can collect several jobs at once. See the [release notes](docs/releases/v1.0.1.md).
+> **v1.1.0** adds a lean host mode: AGY explores, plans, edits and tests, while the host sets the goal and accepts the result from a review card. See the [release notes](docs/releases/v1.1.0.md).
 >
 > Independent community project; not affiliated with Google or Antigravity.
 
@@ -26,7 +26,7 @@ Open and read https://github.com/YuxiaoMa66/antigravity-mission-control before m
 
 1. Check whether `agy` is installed and signed in.
 2. Show me the exact commands and target paths, then wait for my confirmation.
-3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@1.0.1` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
+3. If AGY is ready, install the stable npm package with `npx antigravity-mission-control@latest install`; use `@1.1.0` when you need a pinned release. If AGY is missing, explain the official `--install-agy` option and ask for separate approval before using it.
 4. Run `agy-mc doctor` and report the installed versions and paths.
 5. Before delegating project work, show me the A/B/C roster choices with exact available model slugs and wait for my selection.
 
@@ -79,6 +79,10 @@ Handing work to AGY only saves host quota if collecting the result is cheap. Sin
 | Estimated Codex credits, three-stage task | 19.91 | 10.99 (−45%) |
 
 On the same three-stage task, Codex working alone averaged 14.29 credits, so delegating through v1.0.1 used 23% fewer Codex credits and took about 50 seconds longer. These are small samples estimated at OpenAI Standard rates; they exclude Gemini usage and do not show actual subscription deductions. Details: [release notes](docs/releases/v1.0.1.md) and [measurements](docs/benchmarks/).
+
+### Lean host mode
+
+Lean mode is optional; standard is the default. Your agent asks which one to use when it presents a new roster, or you can ask for "lean mode" directly when its own quota matters most. AGY then explores and plans as well as implements, the host waits in one blocking call, and each job returns a review card: changed files, edits outside the approved scope, and the test commands AGY recorded with their exit codes. An independent AGY reviewer writes and runs its own tests. The host reads the riskiest diff and reruns one or two decisive checks. Roster choice, signed approvals and the editing lock stay the same. In a small live test (three-stage task, five-file project, medium effort, two runs per arm on each host), lean mode used 37.0% less estimated host cost with Claude Code (Opus 5.6) and 37.8% less with Codex (`gpt-6.3-astra`) than the v1.0.1 default flow; single runs ranged from 30.9% to 43.3%. One expensive default run raised the Claude figure; against the cheaper default run it was 23.9%. AGY token use stayed within about 5%, and Codex runs took 13% longer. The rules were tuned on this same task, and the project was too small to show the effect of delegated exploration.
 
 ### The control loop keeps the work on course
 
@@ -134,7 +138,7 @@ npx antigravity-mission-control@latest status
 Direct Python installation is also supported:
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.1"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.1.0"
 agy-mc skill install --host auto
 agy-mc doctor
 ```

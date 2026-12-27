@@ -22,7 +22,9 @@ agy-mc approve \
 
 For an approved balanced flow, use `--policy balanced` and omit `--three-rosters-presented`. The `--confirmed` assertion still applies.
 
-Use the returned `--approval-file` with `run`. The signed manifest binds strategy, role, model, canonical workspace, original prompt hash, mode, permission profile, non-high Gemini exception, conversation, policy, lineage and expiration. If a bound field changes, create a new manifest. The CLI appends observed workspace context after checking the original prompt; its evidence records both original and dispatched prompt hashes.
+For an editing role, add `--owns <path>` for each path the worker may change. Paths are relative to `--cwd`, may not exist yet and cannot leave the workspace. The worker is told the scope and writes outside it are flagged afterwards; `--owns` is evidence, not a sandbox.
+
+Use the returned `--approval-file` with `run`. The signed manifest binds strategy, role, model, canonical workspace, write scope, original prompt hash, mode, permission profile, non-high Gemini exception, conversation, policy, lineage and expiration. If a bound field changes, create a new manifest. The CLI appends observed workspace context after checking the original prompt; its evidence records both original and dispatched prompt hashes.
 
 ## Follow-up and correction
 
@@ -30,6 +32,8 @@ For a completed policy-bound job, preserve its exact recorded assignment and con
 
 - `--correction-of <parent-job-id>`: increments the parent's correction count and rejects a count above two;
 - `--follow-up-of <parent-job-id>`: preserves the count for an ordinary in-scope follow-up.
+
+A correction keeps the parent's `--owns` scope. A follow-up inherits it unless you pass a new `--owns` that the user has approved.
 
 Pass `--conversation <recorded-id>`. The policy must match the parent. These operations reuse the prior roster decision, so `--three-rosters-presented` is unnecessary. Use `--confirmed` backed by the existing authorization; changed scope still requires a new decision.
 

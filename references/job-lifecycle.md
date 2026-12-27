@@ -18,14 +18,14 @@ agy-mc run \
   --background
 ```
 
-The command returns JSON with `job_id`, role, model, workspace, result path, log path, approval identity, and a collect hint. Without `--timeout-seconds`, the turn limit is 1800 s for an implementer and 1200 s for other roles. It still performs all normal preflight checks before queuing the worker. `--background` does not bypass signed approval validation, exact model validation, pre-existing exact workspace trust, or the separate unrestricted profile.
+The command returns JSON with `job_id`, role, model, workspace, result path, log path, approval identity, and a `collect` command whose timeout covers the worker's full limit. Without `--timeout-seconds`, the turn limit is 1800 s for an implementer and 1200 s for other roles. It still performs all normal preflight checks before queuing the worker. `--background` does not bypass signed approval validation, exact model validation, pre-existing exact workspace trust, or the separate unrestricted profile.
 
 ## Collect
 
-Collect one job or a group of independent jobs in one command. The worker's answer is in `payload.response`. Inspect `stdout_path` only for diagnostics. A legacy result may instead point to its original JSON via `result_path`.
+Collect one job or a group of independent jobs in one command. The worker's answer is in `payload.response`; a `review` card lists changed files and observed checks ([how to read it](lean-host.md#accept)). Inspect `stdout_path` only for diagnostics. A legacy result may instead point to its original JSON via `result_path`.
 
 ```bash
-agy-mc wait <job-id> --timeout 300s
+agy-mc wait <job-id> --timeout 3990s
 agy-mc wait <job-a> <job-b> --timeout 15m
 ```
 
@@ -68,6 +68,6 @@ agy-mc prune --older-than 7d --yes
 
 ## Workspace evidence
 
-Each new run records private `before.json`, `after.json`, `delta.json` and `dispatch.json` outside the project. Background jobs expose `evidence_path`; foreground runs print `amc_evidence` on stderr. A canceled or killed run may have only its before snapshot. Git evidence includes HEAD, staged/unstaged diff hashes and fingerprints of changed paths, including untracked files. It does not store full file contents. Fingerprints are capped at 5000 paths, 8 MiB per file and 64 MiB total; omissions are labelled. Concurrent writers and submodule contents require direct inspection. `acceptance: not_evaluated` remains true even when provider execution succeeds.
+Each new run records private `before.json`, `after.json`, `delta.json` and `dispatch.json` outside the project. Background jobs expose `evidence_path`; foreground runs print `amc_evidence` on stderr. A canceled or killed run may have only its before snapshot. Git evidence includes HEAD, staged/unstaged diff hashes and fingerprints of changed paths, including untracked files. It does not store full file contents. Fingerprints are capped at 5000 paths, 8 MiB per file and 64 MiB total; omissions are labelled. With `approve --owns <path>`, snapshots also list files inside that scope that Git ignores, or every file there when the workspace has no Git repository. These are compared by size and modification time; `.git`, `__pycache__` and `node_modules` are left out, and a scope over 20000 files is skipped with a limitation. Each run saves the card as `review.json`. Concurrent writers and submodule contents require direct inspection. `acceptance: not_evaluated` remains true even when provider execution succeeds.
 
 Use the collect command returned by the launcher (`agy-mc wait ...`), independent of the current working directory. A wait timeout is only an observation timeout. For continuation approvals and correction limits, read [approvals](approvals.md).

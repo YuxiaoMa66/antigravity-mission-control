@@ -46,7 +46,7 @@ Foreground and background `accept-edits` runs acquire a non-blocking OS `flock` 
 
 ## Approval manifests
 
-`approve` creates `agy-mc-approval.v1` with a machine-local HMAC-SHA256. It binds strategy, role, exact model, canonical workspace, prompt SHA-256, AGY mode, permission profile, non-high Gemini exception, conversation and expiration. Maximum validity is 24 hours.
+`approve` creates `agy-mc-approval.v1` with a machine-local HMAC-SHA256. It binds strategy, role, exact model, canonical workspace, prompt SHA-256, AGY mode, permission profile, non-high Gemini exception, conversation, write scope and expiration. Maximum validity is 24 hours.
 
 The signing key is created at `${XDG_STATE_HOME:-~/.local/state}/antigravity-mission-control/approval.key` with mode `0600`. A manifest copied to another machine does not validate. This proves local integrity after creation; it does not prove that a human actually approved the command, so the durable project decision log remains authoritative.
 
@@ -80,5 +80,9 @@ Exact workspace trust is a separate `workspace --grant --trust-approved` operati
 Use `approve --correction-of <job-id>` for corrections or `--follow-up-of <job-id>` for ordinary in-scope follow-ups, preserving the parent's exact assignment, policy and conversation. Corrections increment a recorded chain counter; a third correction is rejected. Follow-ups retain the count. A newly approved task is required when the scope changes. Flags record the caller's assertion, not proof of human approval; lineage does not enforce a global call budget. Legacy manifests/boolean runs remain uncounted for migration.
 
 A run prints a short stream: the init and result events when the turn answered, otherwise one line per step with tool output reduced to its length. AGY's full event stream is saved as `stream.jsonl` in the run's evidence directory; background results point to it with `stdout_path`. Run evidence records private before/after Git snapshots, changed-path fingerprints and staged/unstaged diff hashes outside the project, with paths available in background job results and foreground stderr. The original signed prompt remains intact; observed context is appended and both prompt hashes are recorded. Missing/oversized evidence and snapshot timeouts are explicit limitations. A killed job can lack its after snapshot. Evidence is not a per-file sandbox or automatic ownership/acceptance proof. Provider success retains `acceptance: not_evaluated` in background results.
+
+`approve --owns PATH` (repeatable, `accept-edits` only) declares the approved write scope inside `--cwd`. Snapshots then also cover files in that scope that Git ignores, compared by size and modification time; `.git`, `__pycache__` and `node_modules` are left out. The scope is told to the worker and is not a sandbox. Corrections keep it, and follow-ups inherit it unless given a new one.
+
+Jobs return a `review` card, saved as `review.json`: `counts`, `files` (at most 40; `files_omitted` counts the rest), `outside_owned`, `head_changed`, `limitations`, and `checks_observed`, the last eight test-like commands with the exit code and last output line AGY recorded. A pipe or a trailing `exit 0` can hide a failure behind exit code 0; `reports_failure` marks last lines that name one.
 
 See [approval workflow](../references/approvals.md) and [job lifecycle](../references/job-lifecycle.md) for exact commands and evidence limits.

@@ -296,6 +296,12 @@ class ResultJudgementTests(unittest.TestCase):
 
 
 class LifecycleRaceTests(unittest.TestCase):
+    def test_a_worker_the_sandbox_hides_is_alive_not_crashed(self):
+        with mock.patch.object(jobstore.os, "kill", side_effect=PermissionError):
+            self.assertTrue(jobstore.pid_alive(4242))
+        with mock.patch.object(jobstore.os, "kill", side_effect=ProcessLookupError):
+            self.assertFalse(jobstore.pid_alive(4242))
+
     def test_cancel_in_the_launch_gap_is_not_overwritten(self):
         """Cancel lands after the launcher read 'starting' and before it wrote 'running'."""
         job_id = "planner-gap-job"

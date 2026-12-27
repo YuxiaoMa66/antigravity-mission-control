@@ -11,9 +11,9 @@
 
 面向 Antigravity CLI（`agy`）的策略化任务控制层：将工作路由到精确模型，把批准绑定到具体任务，串行保护编辑 worker，确认取消结果并实时查看额度；最终验收始终由你的 coding agent（Codex 或 Claude Code）负责。
 
-<p align="center"><img src="assets/release-v1.0.1.svg" width="920" alt="Antigravity Mission Control v1.0.1 操作控制板"></p>
+<p align="center"><img src="assets/release-v1.1.0.svg" width="920" alt="Antigravity Mission Control v1.1.0 操作控制板"></p>
 
-> **v1.0.1 正式版**：收取任务结果时返回给宿主的数据减少约 90%，只返回一份回答，完整事件流和日志保存在本机。`wait` 可以一次收集多个任务。详见[版本说明](docs/releases/v1.0.1.zh-CN.md)。
+> **v1.1.0**：新增节省额度模式。AGY 负责探索、规划、修改和自测，宿主确定目标，再根据验收卡完成验收。详见[版本说明](docs/releases/v1.1.0.zh-CN.md)。
 >
 > 本项目为独立社区项目，与 Google 或 Antigravity 无官方隶属关系。
 
@@ -26,7 +26,7 @@
 
 1. 检查 `agy` 是否已经安装并完成登录。
 2. 向我展示将执行的精确命令和目标路径，等我确认后再继续。
-3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@1.0.1`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
+3. 如果 AGY 已经可用，使用 `npx antigravity-mission-control@latest install` 安装稳定版；需要固定版本时使用 `@1.1.0`。如果没有 AGY，先解释官方 `--install-agy` 方案，并为安装 AGY 单独征得我的同意。
 4. 运行 `agy-mc doctor`，然后报告安装版本和路径。
 5. 开始委派项目任务前，使用当前可用的精确模型 slug 向我展示 A/B/C 三套阵容，等我选择后再执行。
 
@@ -79,6 +79,10 @@ Google 账号资格和额度由你自己提供。Mission Control 不送订阅，
 | 三阶段任务，Codex 估算用量（credits） | 19.91 | 10.99（−45%） |
 
 同样的三阶段任务，Codex 单独开发平均用 14.29 credits；通过 v1.0.1 交给 AGY，Codex 用量少 23%，平均多花约 50 秒。样本很小，按 OpenAI Standard 费率估算，不含 Gemini 用量，也不代表订阅实际扣减。详见[版本说明](docs/releases/v1.0.1.zh-CN.md)和[测量数据](docs/benchmarks/)。
+
+### 节省额度模式
+
+节省额度模式是可选的，默认使用标准模式。agent 给出新的阵容时会一并询问用哪种模式；宿主自己的额度更紧张时，也可以直接说“用节省额度模式”。AGY 除了实现，也负责探索和规划；宿主只用一次阻塞等待。每个任务会返回一张验收卡，列出改动文件、超出批准范围的改动，以及 AGY 记录的测试命令和退出码。独立的 AGY 审核者自己编写并运行测试。宿主阅读风险最高的 diff，再重跑一两项关键检查。阵容选择、签名批准和编辑锁不变。小规模实测（三阶段任务，五个文件的项目，推理强度 medium，每个宿主每种模式两次）：与 v1.0.1 默认流程相比，节省额度模式的宿主估算费用在 Claude Code（Opus 5.6）上平均低 37.0%，在 Codex（`gpt-6.3-astra`）上低 37.8%，单次在 30.9% 到 43.3% 之间。Claude 有一次默认流程特别贵，拉高了这个数字；只和较便宜的那次相比是 23.9%。AGY 的 token 用量变化在 5% 左右以内，Codex 耗时多 13%。规则是参照同一个任务调整的，项目也太小，看不出把探索交给 AGY 的效果。
 
 ### 用结构和审核把任务拉回正轨
 
@@ -134,7 +138,7 @@ npx antigravity-mission-control@latest status --lang zh
 也支持直接使用 Python：
 
 ```bash
-python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.0.1"
+python3 -m pip install "git+https://github.com/YuxiaoMa66/antigravity-mission-control.git@v1.1.0"
 agy-mc skill install --lang zh
 agy-mc doctor
 ```

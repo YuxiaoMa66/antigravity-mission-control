@@ -14,6 +14,7 @@ The host agent (Codex or Claude Code, whichever runs this skill) owns the user's
 | Quota or reset time | Run `agy-mc usage`; use `--format json` when needed. No roster, workspace trust, or model discovery is needed. |
 | Existing job status, result, wait or cancellation | Use the exact job id and [job lifecycle](references/job-lifecycle.md). No new roster is needed. |
 | Existing job follow-up or correction | Preserve the approved scope and model; read [approvals](references/approvals.md). A new prompt needs a new manifest, not renewed approval of unchanged choices. |
+| Lean mode: the user asks to save the host's quota or picks it with the roster | Read [lean host mode](references/lean-host.md). It covers dispatch, waiting and acceptance; use it in place of steps 2 to 6 below, except that a new roster still needs step 2. |
 | New worker assignment | Follow the dispatch workflow below. |
 | Launch, permission, authentication or routing failure | Read [runtime diagnostics](references/runtime-diagnostics.md); preserve the evidence before retrying. |
 
@@ -22,11 +23,11 @@ Unknown or failed quota values stay `unknown`, never zero. Quota telemetry does 
 ## Dispatch workflow
 
 1. Inspect the exact workspace and existing changes. Run `agy-mc doctor` and `agy-mc models` before a new dispatch session; refresh discovery when availability changes or a routing error occurs.
-2. Read [model routing](references/model-routing.md) and [collaboration protocol](references/collaboration-protocol.md). The default is `strict`: present A/B/C role-model rosters and obtain selection. Use `balanced` only when the user has chosen lighter confirmation; it still requires approval of the exact assignment. Inspect either with `agy-mc policy <name>`.
+2. Read [model routing](references/model-routing.md) and [collaboration protocol](references/collaboration-protocol.md). The default is `strict`: present A/B/C role-model rosters and obtain selection, asking for the work mode (standard or lean) in the same step unless the user already chose one. Use `balanced` only when the user has chosen lighter confirmation; it still requires approval of the exact assignment. Inspect either with `agy-mc policy <name>`.
 3. Reuse existing authorization for unchanged choices. Confirm only a changed model, role, executor, scope or permission profile. Workspace trust and unrestricted execution require separate exact authorization; standard permissions remain the default.
-4. Compose a bounded assignment using [role contracts](references/role-prompts.md), then create the prompt-bound manifest using [approvals](references/approvals.md). Keep prompts outside the project and send them through the CLI, which uses stdin.
+4. Compose a bounded assignment using [role contracts](references/role-prompts.md), then create the prompt-bound manifest using [approvals](references/approvals.md). Declare the write scope with `--owns`. Keep prompts outside the project and send them through the CLI, which uses stdin.
 5. Dispatch with the exact model and `--approval-file`. Use background execution for long tasks and [collect independent jobs together](references/job-lifecycle.md) with one long wait. Resume a yielded shell session and retry only unfinished IDs. Editing workers share one canonical-workspace lock; parallel edits require isolated worktrees and explicit integration.
-6. Independently inspect the actual changes and relevant checks against the original objective. Separate infrastructure errors, worker findings and acceptance. `done` or `done_with_warnings` does not mean the task passed acceptance.
+6. Start from the returned `review` card, then independently inspect the actual changes and relevant checks against the original objective. Separate infrastructure errors, worker findings and acceptance. `done` or `done_with_warnings` does not mean the task passed acceptance.
 
 ## Workspace evidence and correction
 

@@ -152,6 +152,9 @@ def build_parser() -> argparse.ArgumentParser:
     approve_parser.add_argument("--prompt-file", required=True)
     approve_parser.add_argument("--mode", choices=["plan", "accept-edits"], default="plan")
     approve_parser.add_argument("--permission-profile", choices=["standard", "unrestricted"], default="standard")
+    approve_parser.add_argument("--owns", action="append", metavar="PATH",
+                                help="Approved write scope inside --cwd (may be repeated); records changes there "
+                                     "even when Git ignores the path")
     approve_parser.add_argument("--conversation")
     approve_parser.add_argument("--expires-minutes", type=int, default=60)
     approve_parser.add_argument("--output")

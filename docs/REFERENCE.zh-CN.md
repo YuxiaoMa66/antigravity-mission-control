@@ -46,7 +46,7 @@
 
 ## 批准清单
 
-`approve` 创建带本机 HMAC-SHA256 的 `agy-mc-approval.v1`，绑定策略、角色、精确模型、规范工作区、prompt SHA-256、AGY 模式、权限配置、非 high Gemini 例外、会话和过期时间。最长有效期为 24 小时。
+`approve` 创建带本机 HMAC-SHA256 的 `agy-mc-approval.v1`，绑定策略、角色、精确模型、规范工作区、prompt SHA-256、AGY 模式、权限配置、非 high Gemini 例外、会话、写入范围和过期时间。最长有效期为 24 小时。
 
 签名密钥位于 `${XDG_STATE_HOME:-~/.local/state}/antigravity-mission-control/approval.key`，权限为 `0600`。复制到另一台机器的清单无法通过验证。签名证明创建后的本地完整性，但不能证明真人确实授权，因此项目持久决策日志仍然是最终授权证据。
 
@@ -80,5 +80,9 @@
 纠错用 `approve --correction-of <job-id>`，普通范围内追问用 `--follow-up-of <job-id>`；两者保留父任务的分工、策略及会话。纠错沿已记录链递增，第三次被拒绝；普通追问保留计数。改变范围需要新的批准任务。确认参数是调用者的声明，不能证明人类真实批准；链计数不是全局调用预算。旧清单和布尔参数保留迁移兼容，未记录纠错计数。
 
 运行只打印精简的事件流：有回答时只有 init 和 result 事件，否则每个步骤一行，工具输出只记长度。AGY 的完整事件流存为证据目录里的 `stream.jsonl`，后台结果用 `stdout_path` 指向它。运行在项目外保存私有 Git 前后快照、变更路径指纹及暂存/未暂存 diff 哈希，后台结果和前台 stderr 均提供证据路径。原始签名提示词保持完整，程序追加观测上下文并记录两个提示词哈希。证据缺失、超大文件及快照超时都会标明；被终止的任务可能缺少后快照。这些证据不构成逐文件沙箱、改动归属证明或自动验收。后台结果即使执行成功也保留 `acceptance: not_evaluated`。
+
+`approve --owns PATH`（可重复，仅用于 `accept-edits`）声明 `--cwd` 内获批的写入范围。快照会额外记录该范围内被 Git 忽略的文件，按大小和修改时间比较，不含 `.git`、`__pycache__` 和 `node_modules`。worker 会收到这个范围，但它不是沙箱。纠错沿用原范围，普通追问默认继承，也可以传入新的范围。
+
+任务会返回 `review` 验收卡，并保存为 `review.json`：`counts`、`files`（最多 40 个，其余计入 `files_omitted`）、`outside_owned`、`head_changed`、`limitations`，以及 `checks_observed`，即 AGY 记录的最近八条测试类命令、退出码和最后一行输出。管道或末尾的 `exit 0` 可能让失败的检查显示为退出码 0；最后一行写明失败时，`reports_failure` 为 true。
 
 具体命令和证据限制见[审批流程](../references/approvals.md)及[任务生命周期](../references/job-lifecycle.md)。

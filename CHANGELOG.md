@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 - Unreleased
+
+- Lean host mode (`references/lean-host.md`), optional and asked together with each new roster choice; standard stays the default. AGY explores, plans, edits and tests, and an independent AGY reviewer writes its own tests; the host sets the goal, waits once and accepts from the review card, key diffs and one or two decisive checks. In a small live test (three-stage task, five-file project, medium effort, two runs per arm on each host), lean mode used 37.0% less estimated host cost with Claude Code (Opus 5.6) and 37.8% less with Codex (`gpt-6.3-astra`) than the v1.0.1 default flow; single runs ranged from 30.9% to 43.3%. One expensive default run raised the Claude figure; against the cheaper default run it was 23.9%. AGY token use stayed within about 5%, and Codex runs took 13% longer. The rules were tuned on this same task, and the project was too small to show the effect of delegated exploration.
+- `approve --owns PATH` binds the approved write scope into the manifest. Changes there are recorded even when Git ignores the path, and writes elsewhere are flagged. Before, work in an ignored folder could leave evidence with no changed paths.
+- Jobs return a `review` card with changed files, evidence limits and the test commands AGY recorded with their exit codes. Checks that exit 0 but report a failure are marked. The card replaces the raw delta in the host's copy of stderr.
+- The `collect` command from `run --background` covers the worker's full limit instead of 300 s. Claude Code host notes use a background wait, which resumes the session when the job ends.
+- Fix: under a host sandbox that blocks signals between commands (Codex `workspace-write`), `wait` and `status` reported a running background job as `crashed` while its worker kept editing. A permission error now counts as a live process.
+- Verified on 2026-12-27: `scripts/real_agy_check.py` from the working tree against AGY 1.6.4 with `gemini-helium-high`: one full run, 20/20.
+
 ## 1.0.1 - 2026-12-21
 
 - Collecting a worker's answer no longer puts AGY's raw event stream into the host's context. Across 280 local jobs the stream was a median 179 KB, almost all of it text-delta and tool-output events.

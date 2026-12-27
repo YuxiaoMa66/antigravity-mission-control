@@ -28,10 +28,21 @@ Intent: strongest suitable planning and review, with Helium High first and Hydro
 Intent: keep B's quality objective and use the exact Helium High slug for every AGY call, with Hydrogen High and Flash High fallback
 <same table and tradeoff fields>
 
-Reply with A, B or C, or name the entries you want changed. No worker has been dispatched.
+Work mode: standard (default) or lean (saves host quota; usually somewhat slower, less host verification)
+
+Reply with A, B or C plus the work mode, or name the entries you want changed. No worker has been dispatched.
 ```
 
 Every role row must name both the filesystem scope and execution profile. Use `Host agent / current session` when the host agent owns a role. Mark omitted roles as omitted and explain who retains that responsibility. The tradeoff line must cover expected quota use, latency and reviewer independence without presenting routing heuristics as benchmark results.
+
+## Work mode question
+
+Ask for the work mode together with every new roster choice, or with the assignment confirmation under `balanced`, as a separate question in the same step:
+
+- **Standard** (default; "标准模式")**:** the host plans, reads the changes and tests them itself.
+- **Lean** (call it "节省额度模式" in Chinese)**:** saves the host agent's quota. AGY explores, plans, edits and tests, and a separate AGY reviewer writes its own tests; the host reads the riskiest diff and reruns one or two checks. Usually somewhat slower, and the host verifies less itself.
+
+Skip the question when the user has already chosen a mode in this conversation or in their project instructions; state the mode in use instead. If the user answers only the roster, use standard. Lean mode needs an AGY reviewer, so give every roster a reviewer row and mark it "lean mode only" where standard mode would omit it. The mode never changes the approved models, write scope or permissions. When the user picks lean, continue with [lean host mode](lean-host.md).
 
 ## Required roster-change interface
 
@@ -65,7 +76,7 @@ Compose prompts from [role contracts](role-prompts.md), the single source for sh
 ## Recommended sequence
 
 1. The host agent establishes the minimal read-only baseline needed to define acceptance criteria and propose roles.
-2. For strict, the host agent presents A/B/C and obtains selection. With a user-selected balanced policy, confirm the exact proposed assignment without requiring three alternatives. Reuse unchanged prior decisions.
+2. For strict, the host agent presents A/B/C with the work mode question and obtains both choices. With a user-selected balanced policy, confirm the exact proposed assignment without requiring three alternatives. Reuse unchanged prior decisions.
 3. A confirmed planner is optional. Use one when the design is ambiguous or the code area is unfamiliar; require a plan with risks and verification points, not edits.
    The planner may choose its own steps inside the approved objective. Require explicit alternatives only when a choice changes scope, cost, reversibility, or product behavior.
 4. The confirmed implementer owns named paths. The host agent inspects the actual resulting diff immediately after the run.

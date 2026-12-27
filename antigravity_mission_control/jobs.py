@@ -24,7 +24,7 @@ from .approvals import load_approval, validate_approval_binding
 from .common import AGY_BIN, STATE_ROOT, atomic_write_json, parse_duration, run_capture, sha256_text, utc_now
 from .jobstore import JOB_EXIT_CODES, UNFINISHED, acquire_workspace_lock, is_unfinished, job_lock, job_result, job_result_path, job_spec_path, list_jobs, pid_alive, read_job, refresh_job, release_workspace_lock, start_background_job, write_job, write_terminal_result
 from .routing import available_models, is_non_high_gemini, select_model
-from .workspace import canonical_workspace, workspace_delta, workspace_snapshot, workspace_status
+from .workspace import canonical_workspace, review_card, workspace_delta, workspace_snapshot, workspace_status
 
 
 PERMISSION_NOTICE_RE = re.compile(
@@ -60,6 +60,17 @@ WRAPUP_PROMPT = (
 WORKING_NOTE = (
     "\n\nAMC working note: read large files by line range or search for what you need instead of re-reading them "
     "whole, and after an edit re-read only the changed range.\n"
+)
+# Commands that verify something, not searches that merely mention a test file.
+CHECK_COMMAND_RE = re.compile(
+    r"\b(?:pytest|unittest|tox|ruff|mypy|eslint|tsc|vitest|jest|playwright|compileall)\b|\bnode --test\b|"
+    r"\b(?:npm|pnpm|yarn)\s+(?:run\s+)?(?:test|build|lint|check|typecheck)\b|"
+    r"\b(?:cargo|go|swift|make|gradlew?|mvn|dotnet)\s+(?:test|build|check|vet|clippy)\b|"
+    r"\b(?:python[\d.]*|bash|sh|node)\s+(?:-\S+\s+)*\S*(?:test|check|verify)\S*\.(?:py|sh|m?js)\b"
+)
+# A check can exit 0 and still end in a line like this: a pipe or "; exit 0" replaced the exit code.
+REPORTED_FAILURE_RE = re.compile(
+    r"\b[1-9]\d* (?:failed|failures?|errors?)\b|^FAILED\b|(?:\b|_)(?:rc|exit|exit_code)=[1-9]", re.IGNORECASE
 )
 RESUME_PROMPT = (
     "Mission Control: the previous request failed with a transient network error. Continue the original assignment "
@@ -182,6 +193,7 @@ def prepare_run(args: argparse.Namespace) -> dict:
         "correction_of": approval.get("correction_of") if approval else None,
         "follow_up_of": approval.get("follow_up_of") if approval else None,
         "correction_round": approval.get("correction_round", 0) if approval else None,
+        "owns": (approval or {}).get("owns") or [],
     }
 
 
@@ -350,7 +362,8 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
                      STATE_ROOT / "runs" / f"run-{uuid.uuid4().hex}")
     directory.mkdir(parents=True, exist_ok=True, mode=0o700)
     os.chmod(directory, 0o700)
-    before = workspace_snapshot(prepared["cwd"])
+    owns = prepared.get("owns") or []
+    before = workspace_snapshot(prepared["cwd"], owns)
     atomic_write_json(directory / "before.json", before)
     paths = list(before.get("paths", {}))
     # Only protect the user's existing changes. Never point the worker at Mission Control's own state:
@@ -360,6 +373,9 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
         f"Files the user had already changed before this run: {json.dumps(paths[:100], ensure_ascii=True)[:12000]}\n"
         "The list may be truncated. They belong to the user: leave them as they are unless the task names them. "
         "Do not overwrite, clean, stash or deliver unrelated work.\n")
+    if owns:
+        context += (f"\n\nAMC approved write scope: {json.dumps(owns, ensure_ascii=False)}, relative to the workspace. "
+                    "Create or change files only there.\n")
     dispatched = dict(prepared, prompt_text=prepared["prompt_text"] + context + WORKING_NOTE)
     atomic_write_json(directory / "dispatch.json", {
         "original_prompt_sha256": sha256_text(prepared["prompt_text"]),
@@ -370,11 +386,15 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
     try:
         code = execute_foreground(args, dispatched, directory / "stream.jsonl")
     finally:
-        after = workspace_snapshot(prepared["cwd"])
+        after = workspace_snapshot(prepared["cwd"], owns)
         atomic_write_json(directory / "after.json", after)
         delta = workspace_delta(before, after)
         atomic_write_json(directory / "delta.json", delta)
-        print(json.dumps({"amc_evidence": str(directory), "workspace_delta": delta}, ensure_ascii=True), file=sys.stderr)
+        review = review_card(before, after, delta)
+        review["checks_observed"] = observed_checks(directory / "stream.jsonl")
+        atomic_write_json(directory / "review.json", review)
+        shown = {**delta, "changed_paths": delta["changed_paths"][:50], "changed_count": len(delta["changed_paths"])}
+        print(json.dumps({"amc_evidence": str(directory), "workspace_delta": shown}, ensure_ascii=True), file=sys.stderr)
     if args.mode == "plan" and (delta["changed_paths"] or delta["head_changed"]):
         # AGY does not enforce plan mode: a real plan worker has created files. Never let that pass as read-only.
         print(json.dumps({"status": "ERROR", "error": "the workspace changed during a plan-mode run",
@@ -382,6 +402,33 @@ def run_foreground(args: argparse.Namespace, prepared: dict) -> int:
                          ensure_ascii=False), file=sys.stderr)
         return PLAN_MODE_CHANGED_EXIT
     return code
+
+
+def observed_checks(stream_path: Path, limit: int = 8) -> list[dict]:
+    """Test-like commands with the exit codes AGY recorded, so the host need not rely on the worker's account."""
+    try:
+        events = stream_path.read_text(encoding="utf-8").splitlines()
+    except (OSError, UnicodeError):
+        return []
+    checks = []
+    for line in events:
+        try:
+            step = json.loads(line).get("step_update")
+        except (json.JSONDecodeError, AttributeError):
+            continue
+        info = step.get("tool_info") if isinstance(step, dict) else None
+        if not isinstance(info, dict) or step.get("tool_name") != "run_command" or step.get("state") != "DONE":
+            continue
+        command = " ".join(str((info.get("parameters") or {}).get("CommandLine", "")).split())
+        if not CHECK_COMMAND_RE.search(command):
+            continue
+        output = info.get("output") if isinstance(info.get("output"), str) else ""
+        code = re.search(r"Command exited with code (-?\d+)", output)
+        tail = output.strip().splitlines()[-1:]
+        last_line = tail[0].strip()[:200] if tail else ""
+        checks.append({"command": command[:240], "exit_code": int(code.group(1)) if code else None,
+                       "last_line": last_line, "reports_failure": bool(REPORTED_FAILURE_RE.search(last_line))})
+    return checks[-limit:]
 
 
 def append_evidence(path: Path, text: str) -> None:
@@ -557,6 +604,9 @@ def cmd_worker(args: argparse.Namespace) -> int:
             "correction_round": job.get("correction_round"),
             "acceptance": "not_evaluated",
         }
+        review_path = Path(job["evidence_path"]) / "review.json" if job.get("evidence_path") else None
+        if review_path and review_path.is_file():
+            result["review"] = json.loads(review_path.read_text(encoding="utf-8"))
         atomic_write_json(job_result_path(args.job_id), result)
         with job_lock(args.job_id):
             current = read_job(args.job_id)
@@ -772,6 +822,10 @@ def host_result(job_id: str) -> dict:
         if not result.get("payload") and isinstance(raw, str):
             result["payload"] = parse_stream_result(raw)
         result["result_path"] = str(job_result_path(job_id))
+    if "review" in result and isinstance(result.get("stderr"), str):
+        # The review card replaces the raw delta; both stay in the evidence directory.
+        result["stderr"] = "".join(line for line in result["stderr"].splitlines(keepends=True)
+                                   if not line.startswith('{"amc_evidence":'))
     # Previews could already have stdout_path but still include all provider stderr.
     # Preserve the wrapper's workspace delta. Its original record stays available via --full.
     if result.get("status") == "done" and isinstance(result.get("stderr"), str):

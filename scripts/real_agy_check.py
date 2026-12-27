@@ -423,6 +423,37 @@ def edits_are_serialized(h: Harness) -> str:
         return f"lock held during the edit, {marker} in the evidence delta"
 
 
+@scenario("implementer_resumes_the_scout_and_reports_an_ignored_scope")
+def scout_handoff_with_owned_scope(h: Harness) -> str:
+    with trusted_workspace(h) as workspace:
+        (workspace / ".gitignore").write_text("build/\n", encoding="utf-8")
+        (workspace / "build" / "copy").mkdir(parents=True)
+        (workspace / "NOTES.md").write_text("The release codename is quartz-heron.\n", encoding="utf-8")
+        scout = h.json_out(h.amc("wait", h.start_background(
+            h.prompt("scout", "Read NOTES.md in the workspace. Reply with DONE and nothing else. Do not change files."),
+            cwd=workspace, timeout_seconds=180), "--timeout", "480s"))
+        expect(scout["status"] == "done", f"scout {scout['status']}")
+        prompt = h.prompt("handoff", "Create build/copy/test_name.py: a unittest file with one test asserting that "
+                                     "the release codename you read earlier, stored in a variable, equals itself. Do "
+                                     "not reread NOTES.md. Run it with python3 -B -m unittest from build/copy, then "
+                                     "reply with DONE.")
+        chosen = ("--strategy", h.strategy, "--role", "implementer", "--model", h.model, "--cwd", str(workspace),
+                  "--mode", "accept-edits", "--prompt-file", str(prompt), "--conversation", scout["conversation_id"])
+        approval = h.json_out(h.amc("approve", *chosen, "--three-rosters-presented", "--confirmed", "--owns", "build/copy"))
+        queued = h.json_out(h.amc("run", *chosen, "--approval-file", approval["approval_file"], "--background",
+                                  "--timeout-seconds", "240"))
+        result = h.json_out(h.amc("wait", queued["job_id"], "--timeout", "600s", timeout=620))
+        expect(result["status"] in {"done", "done_with_warnings"}, f"implementer {result['status']}")
+        expect(result["conversation_id"] == scout["conversation_id"], "the implementer started a new conversation")
+        made = workspace / "build" / "copy" / "test_name.py"
+        expect(made.is_file() and "quartz-heron" in made.read_text(), "the scout's finding did not carry over")
+        review = result["review"]
+        expect("build/copy/test_name.py" in [f["path"] for f in review["files"]], f"card missed the file: {review}")
+        expect(review["outside_owned"] == 0, f"unexpected writes outside the scope: {review['files']}")
+        expect(any(c["exit_code"] == 0 and not c["reports_failure"] for c in review["checks_observed"]), f"no check observed: {review}")
+        return f"same conversation, {len(review['files'])} file(s) on the card, {len(review['checks_observed'])} check(s)"
+
+
 def pid_alive(pid: int | None) -> bool:
     if not pid:
         return False

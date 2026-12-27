@@ -93,6 +93,9 @@ def pid_alive(pid: int | None) -> bool:
     try:
         os.kill(pid, 0)
         return True
+    except PermissionError:
+        # The process exists. A host sandbox (Codex workspace-write) denies signals to jobs started by an earlier command.
+        return True
     except OSError:
         return False
 
@@ -333,6 +336,7 @@ def launch_background_job(
         "correction_of": prepared.get("correction_of"),
         "follow_up_of": prepared.get("follow_up_of"),
         "correction_round": prepared.get("correction_round"),
+        "owns": prepared.get("owns"),
         "permission_profile": "unrestricted" if args.unrestricted else "standard",
     }
     atomic_write_json(job_spec_path(job_id), {"command": command})
@@ -364,6 +368,8 @@ def launch_background_job(
         print(json.dumps(current, ensure_ascii=False, indent=2))
         return JOB_EXIT_CODES.get(current.get("status"), 1)
 
+    from .jobs import worker_timeout  # jobs imports this module
+
     print(
         json.dumps(
             {
@@ -376,7 +382,7 @@ def launch_background_job(
                 "result_path": job["result_path"],
                 "log_path": job["log_path"],
                 "evidence_path": job["evidence_path"],
-                "collect": f"agy-mc wait {job_id} --timeout 300s",
+                "collect": f"agy-mc wait {job_id} --timeout {worker_timeout(args.timeout_seconds)}s",
             },
             ensure_ascii=False,
             indent=2,

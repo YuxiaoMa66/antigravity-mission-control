@@ -15,7 +15,7 @@ from pathlib import Path
 from .common import STATE_ROOT, atomic_write_json, atomic_write_private_bytes, sha256_text
 from .jobstore import read_job, refresh_job
 from .routing import available_models, is_non_high_gemini, select_model
-from .workspace import canonical_workspace
+from .workspace import canonical_workspace, owned_paths
 
 
 APPROVAL_ROOT = STATE_ROOT / "approvals"
@@ -143,6 +143,9 @@ def cmd_approve(args: argparse.Namespace) -> int:
         if args.model != required_model:
             raise RuntimeError(f"Strategy C requires {required_model}; got {args.model}")
     correction_round = 0
+    owns = owned_paths(cwd, getattr(args, "owns", None) or [])
+    if owns and args.mode != "accept-edits":
+        raise RuntimeError("--owns requires --mode accept-edits")
     if parent_id:
         parent, correction_round = correction_context(parent_id, policy, bool(correction_id))
         expected = {"strategy": args.strategy, "role": args.role, "model": args.model,
@@ -152,6 +155,10 @@ def cmd_approve(args: argparse.Namespace) -> int:
             raise RuntimeError("Correction changes the approved roster or permission profile")
         if not parent.get("conversation_id") or args.conversation != parent["conversation_id"]:
             raise RuntimeError("Correction requires the exact parent conversation")
+        parent_owns = parent.get("owns") or []
+        if correction_id and owns and owns != parent_owns:
+            raise RuntimeError("A correction keeps its parent's --owns scope")
+        owns = owns or parent_owns
     elif policy["require_three_rosters"] and not getattr(args, "three_rosters_presented", False):
         raise RuntimeError("strict requires --three-rosters-presented after presenting A/B/C")
 
@@ -175,6 +182,7 @@ def cmd_approve(args: argparse.Namespace) -> int:
         "permission_profile": args.permission_profile,
         "allow_non_high_gemini": allow_non_high,
         "conversation": args.conversation,
+        "owns": owns,
     }
     payload["signature"] = approval_signature(payload, approval_key(create=True))
     if args.output:
@@ -200,6 +208,7 @@ def cmd_approve(args: argparse.Namespace) -> int:
                     "prompt_sha256": payload["prompt_sha256"],
                     "mode": args.mode,
                     "permission_profile": args.permission_profile,
+                    "owns": owns,
                     "policy": policy,
                     "correction_round": correction_round,
                     "parent_job_id": parent_id,
