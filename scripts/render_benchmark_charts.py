@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the README benchmark charts from docs/benchmarks, in English and Chinese."""
+"""Render the README benchmark chart from docs/benchmarks, in English and Chinese."""
 
 from __future__ import annotations
 
@@ -20,17 +20,9 @@ def load(name: str) -> dict:
 
 def charts() -> dict[str, dict]:
     lean = load("v1.1.0.json")["runs"]
-    multi = load("v1.0.1-multiturn.json")["runs"]
-    single = load("v1.0.1.json")["runs"]
 
     def host(name: str, arm: str) -> list[float]:
         return [r["cost"] for r in lean if r["host"] == name and r["arm"] == arm]
-
-    def credits(version: str) -> list[float]:
-        return [r["estimated_standard_credits"] for r in multi if r["version"] == version]
-
-    def kilobytes(version: str) -> list[float]:
-        return [r["result_bytes"] / 1000 for r in single if r["amc"] == version]
 
     # Row: (English, Chinese), one value per run, highlighted. Panel: title, value format, axis ticks, rows.
     arms = (("Standard", "标准模式"), ("Lean", "节省额度"))
@@ -46,19 +38,6 @@ def charts() -> dict[str, dict]:
             ),
             "note": ("Medium effort, five-file project. One costly standard run raises the Claude average.",
                      "推理强度 medium，五个文件的项目。Claude 有一次标准模式特别贵，拉高了平均值。"),
-        },
-        "v1.0.1-lean-results": {
-            "title": ("Smaller results cut host credits by 45%", "返回结果更精简，宿主用量减少 45%"),
-            "subtitle": ("v1.0.1 · measured with Codex as the host", "v1.0.1 · 以 Codex 为宿主测得"),
-            "panels": (
-                (("Host credits, three-stage task", "宿主 credits，三阶段任务"), "{:.1f}", (0, 5, 10, 15, 20, 25), "{:g}",
-                 ((("v1.0.0", "v1.0.0"), credits("1.0.0"), False), (("v1.0.1", "v1.0.1"), credits("1.0.1"), True))),
-                (("Result sent to the host, one-stage task (KB)", "返回宿主的结果，单阶段任务（KB）"), "{:.1f}",
-                 (0, 10, 20, 30, 40, 50), "{:g}",
-                 ((("v1.0.0", "v1.0.0"), kilobytes("1.0.0"), False), (("v1.0.1", "v1.0.1"), kilobytes("1.0.1"), True))),
-            ),
-            "note": ("High effort. Not comparable with the v1.1.0 test, which used other settings.",
-                     "推理强度 high。与 v1.1.0 的测试条件不同，两组数字不能互相比较。"),
         },
     }
 
