@@ -1,61 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="722" viewBox="0 0 1280 722" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
-<title id="title">返回结果变小后，委派才真正省额度</title>
-<desc id="desc">宿主 credits，三阶段任务, Codex 单独做: 14.3; 宿主 credits，三阶段任务, 经 v1.0.0: 19.9; 宿主 credits，三阶段任务, 经 v1.0.1: 11.0; 返回宿主的结果，单阶段任务（KB）, v1.0.0: 47.3; 返回宿主的结果，单阶段任务（KB）, v1.0.1: 4.7</desc>
-<rect width="1280" height="722" rx="12" fill="#141615"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="668" viewBox="0 0 1280 668" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<title id="title">返回结果更精简，宿主用量减少 45%</title>
+<desc id="desc">宿主 credits，三阶段任务, v1.0.0: 19.9; 宿主 credits，三阶段任务, v1.0.1: 11.0; 返回宿主的结果，单阶段任务（KB）, v1.0.0: 47.3; 返回宿主的结果，单阶段任务（KB）, v1.0.1: 4.7</desc>
+<rect width="1280" height="668" rx="12" fill="#141615"/>
 <rect x="64" y="48" width="7" height="86" fill="#e6a15d"/>
-<text x="92" y="88" font-size="38" font-weight="700" fill="#f2eee5">返回结果变小后，委派才真正省额度</text>
+<text x="92" y="88" font-size="38" font-weight="700" fill="#f2eee5">返回结果更精简，宿主用量减少 45%</text>
 <text x="92" y="126" font-size="21" fill="#a4a59c">v1.0.1 · 以 Codex 为宿主测得</text>
 <text x="64" y="210" font-size="22" fill="#f2eee5" font-weight="700">宿主 credits，三阶段任务</text>
-<path d="M250 230V400" stroke="#343a33"/>
-<text x="250" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">0</text>
-<path d="M420 230V400" stroke="#343a33"/>
-<text x="420" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">5</text>
-<path d="M590 230V400" stroke="#343a33"/>
-<text x="590" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">10</text>
-<path d="M760 230V400" stroke="#343a33"/>
-<text x="760" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">15</text>
-<path d="M930 230V400" stroke="#343a33"/>
-<text x="930" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">20</text>
-<path d="M1100 230V400" stroke="#343a33"/>
-<text x="1100" y="424" font-size="16" fill="#a4a59c" text-anchor="middle">25</text>
-<text x="234" y="267" font-size="20" fill="#d8d4ca" text-anchor="end">Codex 单独做</text>
-<path d="M250 248H731.9q4 0 4 4v16q0 4 -4 4H250z" fill="#747b70"/>
-<circle cx="764.1" cy="260" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<circle cx="707.7" cy="260" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<text x="780.095" y="267" font-size="22" fill="#f2eee5" font-weight="700">14.3</text>
-<text x="234" y="321" font-size="20" fill="#d8d4ca" text-anchor="end">经 v1.0.0</text>
-<path d="M250 302H922.8q4 0 4 4v16q0 4 -4 4H250z" fill="#747b70"/>
-<circle cx="892.2" cy="314" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<circle cx="961.4" cy="314" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<text x="977.391" y="321" font-size="22" fill="#f2eee5" font-weight="700">19.9</text>
-<text x="234" y="375" font-size="20" fill="#d8d4ca" text-anchor="end">经 v1.0.1</text>
-<path d="M250 356H619.6q4 0 4 4v16q0 4 -4 4H250z" fill="#d98a3d"/>
-<circle cx="632.1" cy="368" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<circle cx="615.1" cy="368" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<text x="648.11" y="375" font-size="22" fill="#f2eee5" font-weight="700">11.0</text>
-<text x="64" y="476" font-size="22" fill="#f2eee5" font-weight="700">返回宿主的结果，单阶段任务（KB）</text>
-<path d="M250 496V612" stroke="#343a33"/>
-<text x="250" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">0</text>
-<path d="M420 496V612" stroke="#343a33"/>
-<text x="420" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">10</text>
-<path d="M590 496V612" stroke="#343a33"/>
-<text x="590" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">20</text>
-<path d="M760 496V612" stroke="#343a33"/>
-<text x="760" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">30</text>
-<path d="M930 496V612" stroke="#343a33"/>
-<text x="930" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">40</text>
-<path d="M1100 496V612" stroke="#343a33"/>
-<text x="1100" y="636" font-size="16" fill="#a4a59c" text-anchor="middle">50</text>
-<text x="234" y="533" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.0</text>
-<path d="M250 514H1050.0q4 0 4 4v16q0 4 -4 4H250z" fill="#747b70"/>
-<circle cx="1031.6" cy="526" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<circle cx="1076.4" cy="526" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<text x="1092.37" y="533" font-size="22" fill="#f2eee5" font-weight="700">47.3</text>
-<text x="234" y="587" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.1</text>
-<path d="M250 568H326.5q4 0 4 4v16q0 4 -4 4H250z" fill="#d98a3d"/>
-<circle cx="332.0" cy="580" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<circle cx="329.1" cy="580" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
-<text x="347.974" y="587" font-size="22" fill="#f2eee5" font-weight="700">4.7</text>
-<text x="64" y="674" font-size="16" fill="#a4a59c">条形和数字为平均值，圆点为两次运行。</text>
-<text x="64" y="698" font-size="16" fill="#a4a59c">推理强度 high。与 v1.1.0 的测试条件不同，两组数字不能互相比较。</text>
+<path d="M250 230V346" stroke="#343a33"/>
+<text x="250" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">0</text>
+<path d="M420 230V346" stroke="#343a33"/>
+<text x="420" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">5</text>
+<path d="M590 230V346" stroke="#343a33"/>
+<text x="590" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">10</text>
+<path d="M760 230V346" stroke="#343a33"/>
+<text x="760" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">15</text>
+<path d="M930 230V346" stroke="#343a33"/>
+<text x="930" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">20</text>
+<path d="M1100 230V346" stroke="#343a33"/>
+<text x="1100" y="370" font-size="16" fill="#a4a59c" text-anchor="middle">25</text>
+<text x="234" y="267" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.0</text>
+<path d="M250 248H922.8q4 0 4 4v16q0 4 -4 4H250z" fill="#747b70"/>
+<circle cx="892.2" cy="260" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<circle cx="961.4" cy="260" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<text x="977.391" y="267" font-size="22" fill="#f2eee5" font-weight="700">19.9</text>
+<text x="234" y="321" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.1</text>
+<path d="M250 302H619.6q4 0 4 4v16q0 4 -4 4H250z" fill="#d98a3d"/>
+<circle cx="632.1" cy="314" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<circle cx="615.1" cy="314" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<text x="648.11" y="321" font-size="22" fill="#f2eee5" font-weight="700">11.0</text>
+<text x="64" y="422" font-size="22" fill="#f2eee5" font-weight="700">返回宿主的结果，单阶段任务（KB）</text>
+<path d="M250 442V558" stroke="#343a33"/>
+<text x="250" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">0</text>
+<path d="M420 442V558" stroke="#343a33"/>
+<text x="420" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">10</text>
+<path d="M590 442V558" stroke="#343a33"/>
+<text x="590" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">20</text>
+<path d="M760 442V558" stroke="#343a33"/>
+<text x="760" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">30</text>
+<path d="M930 442V558" stroke="#343a33"/>
+<text x="930" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">40</text>
+<path d="M1100 442V558" stroke="#343a33"/>
+<text x="1100" y="582" font-size="16" fill="#a4a59c" text-anchor="middle">50</text>
+<text x="234" y="479" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.0</text>
+<path d="M250 460H1050.0q4 0 4 4v16q0 4 -4 4H250z" fill="#747b70"/>
+<circle cx="1031.6" cy="472" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<circle cx="1076.4" cy="472" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<text x="1092.37" y="479" font-size="22" fill="#f2eee5" font-weight="700">47.3</text>
+<text x="234" y="533" font-size="20" fill="#d8d4ca" text-anchor="end">v1.0.1</text>
+<path d="M250 514H326.5q4 0 4 4v16q0 4 -4 4H250z" fill="#d98a3d"/>
+<circle cx="332.0" cy="526" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<circle cx="329.1" cy="526" r="5" fill="#f2eee5" stroke="#141615" stroke-width="2"/>
+<text x="347.974" y="533" font-size="22" fill="#f2eee5" font-weight="700">4.7</text>
+<text x="64" y="620" font-size="16" fill="#a4a59c">条形和数字为平均值，圆点为两次运行。</text>
+<text x="64" y="644" font-size="16" fill="#a4a59c">推理强度 high。与 v1.1.0 的测试条件不同，两组数字不能互相比较。</text>
 </svg>

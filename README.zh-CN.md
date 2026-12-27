@@ -78,7 +78,7 @@ Google 账号资格和额度由你自己提供。Mission Control 不送订阅，
 | 单阶段任务，Codex 估算用量（credits） | 6.53 | 4.18（−36%） |
 | 三阶段任务，Codex 估算用量（credits） | 19.91 | 10.99（−45%） |
 
-<p align="center"><img src="assets/charts/v1.0.1-lean-results.zh-CN.svg" width="920" alt="宿主 credits：Codex 单独做 14.3，经 v1.0.0 为 19.9，经 v1.0.1 为 11.0；返回结果 v1.0.0 为 47.3 KB，v1.0.1 为 4.7 KB"></p>
+<p align="center"><img src="assets/charts/v1.0.1-lean-results.zh-CN.svg" width="920" alt="宿主 credits：v1.0.0 为 19.9，v1.0.1 为 11.0；返回结果 v1.0.0 为 47.3 KB，v1.0.1 为 4.7 KB"></p>
 
 同样的三阶段任务，Codex 单独开发平均用 14.29 credits；通过 v1.0.1 交给 AGY，Codex 用量少 23%，平均多花约 50 秒。样本很小，按 OpenAI Standard 费率估算，不含 Gemini 用量，也不代表订阅实际扣减。详见[版本说明](docs/releases/v1.0.1.zh-CN.md)和[测量数据](docs/benchmarks/)。
 

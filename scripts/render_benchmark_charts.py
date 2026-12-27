@@ -21,7 +21,6 @@ def load(name: str) -> dict:
 def charts() -> dict[str, dict]:
     lean = load("v1.1.0.json")["runs"]
     multi = load("v1.0.1-multiturn.json")["runs"]
-    solo = load("v1.0.1-vs-codex.json")["runs"]
     single = load("v1.0.1.json")["runs"]
 
     def host(name: str, arm: str) -> list[float]:
@@ -33,7 +32,6 @@ def charts() -> dict[str, dict]:
     def kilobytes(version: str) -> list[float]:
         return [r["result_bytes"] / 1000 for r in single if r["amc"] == version]
 
-    alone = [r["estimated_standard_credits"] for r in solo if r["arm"] == "solo"]
     # Row: (English, Chinese), one value per run, highlighted. Panel: title, value format, axis ticks, rows.
     arms = (("Standard", "标准模式"), ("Lean", "节省额度"))
     return {
@@ -50,12 +48,11 @@ def charts() -> dict[str, dict]:
                      "推理强度 medium，五个文件的项目。Claude 有一次标准模式特别贵，拉高了平均值。"),
         },
         "v1.0.1-lean-results": {
-            "title": ("Smaller results made delegation pay off", "返回结果变小后，委派才真正省额度"),
+            "title": ("Smaller results cut host credits by 45%", "返回结果更精简，宿主用量减少 45%"),
             "subtitle": ("v1.0.1 · measured with Codex as the host", "v1.0.1 · 以 Codex 为宿主测得"),
             "panels": (
                 (("Host credits, three-stage task", "宿主 credits，三阶段任务"), "{:.1f}", (0, 5, 10, 15, 20, 25), "{:g}",
-                 ((("Codex alone", "Codex 单独做"), alone, False), (("With v1.0.0", "经 v1.0.0"), credits("1.0.0"), False),
-                  (("With v1.0.1", "经 v1.0.1"), credits("1.0.1"), True))),
+                 ((("v1.0.0", "v1.0.0"), credits("1.0.0"), False), (("v1.0.1", "v1.0.1"), credits("1.0.1"), True))),
                 (("Result sent to the host, one-stage task (KB)", "返回宿主的结果，单阶段任务（KB）"), "{:.1f}",
                  (0, 10, 20, 30, 40, 50), "{:g}",
                  ((("v1.0.0", "v1.0.0"), kilobytes("1.0.0"), False), (("v1.0.1", "v1.0.1"), kilobytes("1.0.1"), True))),
